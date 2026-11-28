@@ -169,6 +169,7 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
       <button class="chip" data-view="desk" aria-pressed="true">Desk</button>
       <button class="chip" data-view="board">Close-up</button>
       <button class="chip" data-view="tv">Overhead</button>
+      <button class="chip" data-view="grid">Grid</button>
     </div>
     <div class="grp ctl" role="group" aria-label="Run controls">
       <button class="primary" id="run">Run</button>
@@ -791,7 +792,7 @@ $('#pokein').onkeydown=e=>{if(e.key==='Enter')$('#pokebtn').click();};
 $('#pokeclr').onclick=()=>{pokes=[];showPokes();build();};
 // ---------- 3D ----------
 const flashes=new Float32Array(32*24);
-let shimmer,THREE,scene,cam,ren,ctl,tvTex,tvCtx,ramMesh,glowMesh,composer,bloom,tvMesh,slabMesh,redMesh,sweep,sparks,raycast,pieces=new Map(),pieceGeo={},mats={},ramFlash=new Float32Array(1024),tw=null;
+let neon=null,shimmer,THREE,scene,cam,ren,ctl,tvTex,tvCtx,ramMesh,glowMesh,composer,bloom,tvMesh,slabMesh,redMesh,sweep,sparks,raycast,pieces=new Map(),pieceGeo={},mats={},ramFlash=new Float32Array(1024),tw=null;
 const SC=32;// px per cell on screen texture
 // Tournament palette: only the 64 playing squares are recoloured. Square colour comes from the square's position,
 // so it is right even under a piece; the 1983 code's bytes are untouched.
@@ -818,7 +819,7 @@ async function init3d(){
     ren.outputColorSpace=THREE.SRGBColorSpace;st.prepend(ren.domElement);
     ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();diag('The graphics card dropped the 3D view. It should come back in a moment; if not, close and reopen the page.',true);});
     ren.domElement.addEventListener('webglcontextrestored',()=>{diag('');prevScreen=null;});
-    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,600);scene.background=new THREE.Color(0x000000);scene.fog=new THREE.Fog(0x000000,180,360);
+    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,600);scene.background=new THREE.Color(0x000000);scene.fog=null;
     ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=6;ctl.maxDistance=240;
     const {RoomEnvironment}=THREE;
     ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
@@ -830,6 +831,39 @@ async function init3d(){
     {const MW=32,MH=MW*1260/1803;const mag=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),new THREE.MeshStandardMaterial({color:0x2b2420,roughness:1,envMapIntensity:0.05}));
      mag.rotation.x=-Math.PI/2;mag.rotation.z=0.035;mag.position.set(-3.5,-1.26,-3.6);mag.receiveShadow=true;scene.add(mag);
      new THREE.TextureLoader().load('./magazine.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();mag.material.map=t;mag.material.color.set(0xb9b4aa);mag.material.needsUpdate=true;},undefined,()=>{});}
+    // neon grid floor (original shader; generic 1980s vector-grid look)
+    {const U={uTime:{value:0},uThink:{value:0},uC:{value:new THREE.Vector2(-9,-4)},uP:{value:new THREE.Vector4(-99,-99,-99,-99)},uPC:{value:new THREE.Vector4(0,0,0,0)}};
+     const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,
+      vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader:`uniform float uTime,uThink;uniform vec2 uC;uniform vec4 uP,uPC;varying vec3 vW;
+       float h(float n){return fract(sin(n*91.7)*43758.5);}
+       float line(float v,float w){float d=abs(fract(v-.5)-.5)/fwidth(v);return 1.-clamp(d/w,0.,1.);}
+       void main(){vec2 p=vW.xz;float cell=2.;vec2 g=p/cell;float d=length(p-uC);
+        float lx=line(g.x,1.1),lz=line(g.y,1.1),ln=max(lx,lz);
+        float major=max(line(g.x/5.,1.4),line(g.y/5.,1.4));
+        float fade=exp(-d*.012);float near=exp(-d*.06);
+        vec3 cool=vec3(.05,.75,1.),hot=vec3(1.,.18,.12);
+        vec3 col=mix(cool,hot,clamp(near*(.6+.4*uThink),0.,1.));
+        float a=(ln*.55+major*.6)*fade;
+        // data packets running along the lines toward the machine
+        float nx=floor(g.x+.5),nz=floor(g.y+.5);
+        float tx=fract(g.y*.06-uTime*(.25+h(nx)*.35)*sign(uC.y-p.y+.001)+h(nx));
+        float tz=fract(g.x*.06-uTime*(.25+h(nz+7.)*.35)*sign(uC.x-p.x+.001)+h(nz+3.));
+        float pk=lx*smoothstep(.97,1.,tx)*step(.55,h(nx+11.))+lz*smoothstep(.97,1.,tz)*step(.55,h(nz+13.));
+        a+=pk*fade*1.6;col=mix(col,vec3(1.),pk*.5);
+        // shock rings from moves
+        for(int i=0;i<4;i++){float t=uTime-uP[i];if(t>0.&&t<3.){float r=t*22.;float ring=exp(-pow((d-r)*.35,2.))*(1.-t/3.);
+          vec3 rc=uPC[i]>.5?hot:vec3(1.,.75,.35);a+=ring*(.6+ln*2.);col=mix(col,rc,clamp(ring*1.5,0.,1.));}}
+        // glow pool under the machine, brighter while the engine thinks
+        float pool=exp(-d*d*.0045)*(.10+.25*uThink);col+=hot*pool;a+=pool;
+        gl_FragColor=vec4(col*(1.+uThink*.5*near),clamp(a,0.,1.));}`});
+     const grid=new THREE.Mesh(new THREE.PlaneGeometry(600,600),m);grid.rotation.x=-Math.PI/2;grid.position.y=-1.6;grid.renderOrder=-1;scene.add(grid);
+     neon={U,k:0};
+     // horizon haze
+     const hz=new THREE.Mesh(new THREE.CylinderGeometry(260,260,60,64,1,true),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,
+      vertexShader:`varying float vY;void main(){vY=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying float vY;void main(){float t=clamp((vY+30.)/60.,0.,1.);gl_FragColor=vec4(mix(vec3(.9,.15,.25),vec3(.05,.5,.9),t)*.55,pow(1.-t,3.)*.55);}`}));
+     hz.position.y=28;scene.add(hz);}
     // case slab + TV paper
     const brush=(()=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#9a9a9a';x.fillRect(0,0,512,64);
       for(let i=0;i<900;i++){const v=110+Math.random()*90|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*512,Math.random()*64,40+Math.random()*200,1);}
@@ -910,7 +944,8 @@ function applyBox(snap){const T=targetBox();Object.assign(boxT,T);if(snap)Object
   slabMesh.scale.set(box.w+2.6,1,box.h+2.6);slabMesh.position.set(cx,-0.62,cz);
   redMesh.scale.set(box.w+2.62,1,1);redMesh.position.set(cx,-0.25,cz+box.h/2+1.08);
   VIEWS.board={t:[cx,0.4,cz+0.9],dir:[0.05,1,0.5],span:Math.max(box.w,box.h)-0.5};
-  VIEWS.desk={t:[-4,0,-2.6],dir:[0,1,0.62],span:30.5};}
+  VIEWS.desk={t:[-4,0,-2.6],dir:[0,1,0.62],span:30.5};
+  VIEWS.grid={t:[cx,0.2,cz-3],dir:[0.1,0.3,1],span:21};}
 function setView(v,instant,dur=800){curView=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   const V=VIEWS[v],d=new THREE.Vector3(...V.dir).normalize();const fov=cam.fov*Math.PI/180;const span=V.span/Math.min(1,cam.aspect*0.92);const dist=span/2/Math.tan(fov/2)+(v==='board'?1.5:3);
   const to=new THREE.Vector3(...V.t).addScaledVector(d,dist),tt=new THREE.Vector3(...V.t);
@@ -933,7 +968,7 @@ function shatter(c){const v=c.mesh,mat=v.children[0].material,g=new THREE.Tetrah
     m.position.set(c.pos.x+(Math.random()-.5)*0.5,0.1+h,c.pos.z+(Math.random()-.5)*0.5);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
     const sp=2+Math.random()*4;m.userData={v:new THREE.Vector3(Math.cos(a)*sp,2+Math.random()*5,Math.sin(a)*sp),w:new THREE.Vector3(Math.random()*12,Math.random()*12,Math.random()*12),life:1.6+Math.random()*0.8,s:0.6+Math.random()*1.1};
     m.scale.setScalar(m.userData.s);scene.add(m);frags.push(m);}
-  burst(c.pos.x,0.4,c.pos.z,60,true);shake=0.5;slowmo=0.9;}
+  burst(c.pos.x,0.4,c.pos.z,60,true);shake=0.5;slowmo=0.9;gridPulse(c.pos.x,c.pos.z,true);}
 function tickFx(dtReal){const dt=dtReal*(slowmo>0?0.3:1);slowmo=Math.max(0,slowmo-dtReal);
   const now=performance.now();for(let i=captures.length-1;i>=0;i--)if(now>=captures[i].at){shatter(captures[i]);captures.splice(i,1);}
   for(let i=frags.length-1;i>=0;i--){const m=frags[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);
@@ -1026,7 +1061,8 @@ function tickThoughts(dt){if(!streaks)return;const S=streaks.userData,C=streaks.
   for(let i=arcs.length-1;i>=0;i--){const a=arcs[i],t=(performance.now()-a.t0)/1800;
     if(t>=1){scene.remove(a.mesh);a.mesh.geometry.dispose();arcs.splice(i,1);continue;}
     a.mesh.material.opacity=t<0.15?t/0.15:1-(t-0.15)/0.85;a.mesh.geometry.setDrawRange(0,Math.floor(a.n*Math.min(1,t*3))*6*8);}}
-function arcMove(from,to){if(RM.matches)return;const mid=from.clone().add(to).multiplyScalar(0.5);mid.y=2.2+from.distanceTo(to)*0.25;
+function gridPulse(x,z,hot){if(!neon)return;const U=neon.U,i=neon.k++%4;U.uP.value.setComponent(i,U.uTime.value);U.uPC.value.setComponent(i,hot?1:0);}
+function arcMove(from,to){gridPulse(to.x,to.z,false);if(RM.matches)return;const mid=from.clone().add(to).multiplyScalar(0.5);mid.y=2.2+from.distanceTo(to)*0.25;
   const curve=new THREE.QuadraticBezierCurve3(from.clone().setY(0.4),mid,to.clone().setY(0.4)),n=48;
   const g=new THREE.TubeGeometry(curve,n,0.07,8,false);
   const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,0.9,0.35),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
@@ -1040,7 +1076,7 @@ function whiteInCheck(){const rows=z.screen(),B=[];for(let r=0;r<8;r++){B.push([
   for(const[dr,dc,set]of[[1,0,'RQ'],[-1,0,'RQ'],[0,1,'RQ'],[0,-1,'RQ'],[1,1,'BQ'],[1,-1,'BQ'],[-1,1,'BQ'],[-1,-1,'BQ']]){
     for(let k=1;k<8;k++){const ch=at(kr+dr*k,kc+dc*k);if(ch===null)break;if(ch===0||ch===128)continue;if(blk(ch)&&set.includes(L(ch)))return true;break;}}
   return false;}
-function endGame(){const mate=whiteInCheck();gameOver=mate?'mate':'stale';running=false;
+function endGame(){const mate=whiteInCheck();gridPulse(0,0,true);setTimeout(()=>gridPulse(0,0,false),400);setTimeout(()=>gridPulse(0,0,true),800);gameOver=mate?'mate':'stale';running=false;
   const el=$('#inspect');el.innerHTML=`<b>${mate?'Checkmate: you win!':'Stalemate: a draw'}</b><p>The computer has no legal move${mate?' and its king is in check':', but its king is not in check'}. Horne had no bytes left for a message, so on a real ZX81 the program simply loops forever at 17116 (<code>JR Z,17116</code>) and the screen stays as it is.</p><button id="again">Play again</button><button class="x" aria-label="Close" id="ix">×</button>`;
   el.hidden=false;$('#ix').onclick=hideInspect;$('#again').onclick=()=>{hideInspect();$('#reset').click();};
   if(!RM.matches){for(let i=0;i<8;i++)setTimeout(()=>burst((Math.random()-.5)*8-10,0.5,(Math.random()-.5)*8-3,40,true),i*180);}update();}
@@ -1089,6 +1125,8 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
     S.vel[i*3+1]-=9*dt;P[i*3]+=S.vel[i*3]*dt;P[i*3+1]=Math.max(0.05,P[i*3+1]+S.vel[i*3+1]*dt);P[i*3+2]+=S.vel[i*3+2]*dt;if(S.life[i]<=0)P[i*3+1]=-999;}
    sparks.geometry.attributes.position.needsUpdate=true;sparks.geometry.attributes.color.needsUpdate=true;}
   if(tw){const t=Math.min(1,(now-tw.s)/tw.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null;}
+  if(neon){const U=neon.U;U.uTime.value=RM.matches?0:now/1000;const th=(part===3&&running&&!z.waiting&&!gameOver)?1:0;U.uThink.value+=(th-U.uThink.value)*Math.min(1,dt*3);
+    U.uC.value.set(box.c0+box.w/2-16,box.r0+box.h/2-12);}
   if(shimmer){if(RM.matches){shimmer.intensity=0;}else{const t=now/5200,cx=box.c0+box.w/2-16,cz=box.r0+box.h/2-12,R=Math.max(box.w,box.h)/2+1.6,a=t*Math.PI*2;
     shimmer.position.set(cx+Math.cos(a)*R,1.1,cz+Math.sin(a)*R);shimmer.intensity=gameOver?40:22+6*Math.sin(now/700);}}
   tickThoughts(dt);navTick(now);ctl.update();
