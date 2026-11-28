@@ -419,7 +419,7 @@ $('#pokein').onkeydown=e=>{if(e.key==='Enter')$('#pokebtn').click();};
 $('#pokeclr').onclick=()=>{pokes=[];showPokes();build();};
 // ---------- 3D ----------
 const flashes=new Float32Array(32*24);
-let THREE,scene,cam,ren,ctl,tvTex,tvCtx,ramMesh,glowMesh,composer,bloom,tvMesh,slabMesh,redMesh,sweep,sparks,raycast,pieces=new Map(),pieceGeo={},mats={},ramFlash=new Float32Array(1024),tw=null;
+let shimmer,THREE,scene,cam,ren,ctl,tvTex,tvCtx,ramMesh,glowMesh,composer,bloom,tvMesh,slabMesh,redMesh,sweep,sparks,raycast,pieces=new Map(),pieceGeo={},mats={},ramFlash=new Float32Array(1024),tw=null;
 const SC=32;// px per cell on screen texture
 // Tournament palette: only the 64 playing squares are recoloured. Square colour comes from the square's position,
 // so it is right even under a piece; the 1983 code's bytes are untouched.
@@ -433,7 +433,9 @@ function cellChar(ctx,x,y,ch){const inv=ch&128,b=ch&127,s=SC,r=y/SC,c=x/SC;
   if(b>=1&&b<=7){const q=[0,1,2,3,4,5,6,7][b];const Q=[[],[0],[1],[0,1],[2],[0,2],[1,2],[0,1,2]][q];for(const k of Q)ctx.fillRect(x+(k&1)*s/2,y+(k>>1)*s/2,s/2,s/2);return;}
   if(b>=8&&b<=10){const top=b!==9,bot=b!==10;const p=s/8;for(let i=0;i<8;i++)for(let j=0;j<8;j++){if((i+j)&1)continue;if((j<4&&!top)||(j>=4&&!bot))continue;ctx.fillRect(x+i*p,y+j*p,p,p);}return;}
   if(b===0)return;const t=b<64?ZXCH[b]:'?';ctx.font=`600 ${s*0.78}px 'IBM Plex Mono',monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x+s/2,y+s/2+1);}
-function drawTV(rows){tvCtx.fillStyle='#f1efe8';tvCtx.fillRect(0,0,32*SC,24*SC);rows.forEach((r,y)=>r.forEach((ch,x)=>{if(x<32)cellChar(tvCtx,x*SC,y*SC,ch);}));tvTex.needsUpdate=true;}
+function drawTV(rows){tvCtx.fillStyle='#f1efe8';tvCtx.fillRect(0,0,32*SC,24*SC);rows.forEach((r,y)=>r.forEach((ch,x)=>{if(x<32)cellChar(tvCtx,x*SC,y*SC,ch);}));
+  if(part===3&&!loadT)for(let y=4;y<=14;y++)for(let x=(rows[y]||[]).length;x<=10;x++)cellChar(tvCtx,x*SC,y*SC,8);  // cosmetic: finish Horne's grey frame
+  tvTex.needsUpdate=true;}
 function fallbackText(){$('#fbtext').textContent=z.screenText().slice(0,16).join('\n');}
 function regionColor(a,out){const end=z.w(SV.STKEND),df=z.w(SV.D_FILE),vars=z.w(SV.VARS);
   const c=a<16509?'sys':a<df?'code':a<vars?'disp':a<end?'vars':a>=z.cpu.sp?'stack':'free';return c;}
@@ -457,7 +459,11 @@ async function init3d(){
      mag.rotation.x=-Math.PI/2;mag.rotation.z=0.035;mag.position.set(-3.5,-1.26,-3.6);mag.receiveShadow=true;scene.add(mag);
      new THREE.TextureLoader().load('./magazine.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();mag.material.map=t;mag.material.color.set(0xb9b4aa);mag.material.needsUpdate=true;},undefined,()=>{});}
     // case slab + TV paper
-    slabMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,1),new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:0.55}));slabMesh.position.y=-0.62;slabMesh.receiveShadow=true;slabMesh.castShadow=true;scene.add(slabMesh);
+    const brush=(()=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#9a9a9a';x.fillRect(0,0,512,64);
+      for(let i=0;i<900;i++){const v=110+Math.random()*90|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(Math.random()*512,Math.random()*64,40+Math.random()*200,1);}
+      const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+    slabMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,1),new THREE.MeshPhysicalMaterial({color:0x4a4e55,metalness:0.95,roughness:0.32,roughnessMap:brush,clearcoat:0.5,clearcoatRoughness:0.25,envMapIntensity:1.6}));
+    shimmer=new THREE.PointLight(0xdfe8ff,0,14,1.6);scene.add(shimmer);slabMesh.position.y=-0.62;slabMesh.receiveShadow=true;slabMesh.castShadow=true;scene.add(slabMesh);
     redMesh=new THREE.Mesh(new THREE.BoxGeometry(1,0.18,0.45),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.2,0.16),toneMapped:false}));redMesh.position.y=-0.25;scene.add(redMesh);
     const cv=document.createElement('canvas');cv.width=32*SC;cv.height=24*SC;tvCtx=cv.getContext('2d');
     tvTex=new THREE.CanvasTexture(cv);tvTex.colorSpace=THREE.SRGBColorSpace;tvTex.anisotropy=ren.capabilities.getMaxAnisotropy();
@@ -522,7 +528,7 @@ const VIEWS={board:null,tv:{t:[-9,0,-4],dir:[0,1,0.02],span:19},desk:{t:[-4,0,-2
 const box={c0:0,r0:1,w:14,h:15},boxT={...box};
 function targetBox(){const rows=z.screen();let r0=99,r1=-1,c1=-1;rows.forEach((r,y)=>{if(r.length){r0=Math.min(r0,y);r1=y;c1=Math.max(c1,r.length-1);}});
   if(r1<0)return part===3?{c0:0,r0:4,w:10,h:11}:{c0:0,r0:1,w:14,h:15};
-  if(part===3)return{c0:0,r0,w:Math.max(10,c1+1),h:Math.max(11,r1-r0+1)};
+  if(part===3)return{c0:0,r0,w:11,h:Math.max(11,r1-r0+1)};
   const top=Math.max(0,r0-1);return{c0:0,r0:top,w:Math.max(14,c1+1),h:Math.max(15,r1-top+2)};}
 function applyBox(snap){const T=targetBox();Object.assign(boxT,T);if(snap)Object.assign(box,T);
   const k=snap?1:0.12;for(const q of['c0','r0','w','h'])box[q]+=(boxT[q]-box[q])*k;
@@ -565,7 +571,7 @@ function tickFx(dtReal){const dt=dtReal*(slowmo>0?0.3:1);slowmo=Math.max(0,slowm
 function searching(){if(part!==3||z.waiting)return false;for(let a=z.cpu.sp;a<z.ramTop-1&&a<z.cpu.sp+48;a+=2)if(z.w(a)===17019)return true;return z.cpu.pc===17046;}
 function sync3d(){if(searching()&&!allowSync)return;allowSync=false;
   let rows=z.screen();let changed=false,nb=0;const now=performance.now(),adds=[];
-  if(loadT){const k=Math.min(1,(now-loadT)/LOADMS);let n=Math.floor(k*130);rows=rows.map(r=>r.filter(()=>n-->0));if(k>=1)loadT=null;}
+  if(loadT){const k=Math.min(1,(now-loadT)/LOADMS);let n=Math.floor(k*130);rows=rows.map(r=>r.filter(()=>n-->0));if(k>=1){loadT=null;changed=true;}}
   for(let y=0;y<24;y++)for(let x=0;x<32;x++){const ch=rows[y][x]??-1,pv=prevScreen?prevScreen[y][x]??-1:-2;if(ch!==pv){changed=true;
     if(prevScreen){flashes[y*32+x]=1;if(ch>=0&&nb++<6&&!RM.matches)burst(x-15.5,0.1,y-11.5,5,false);}
     const key=y*32+x;const old=pieces.get(key);if(old){pieces.delete(key);if(prevScreen){pool.push({mesh:old,ch:old.userData.ch,t:now,key});}else scene.remove(old);}
@@ -711,10 +717,12 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
     S.vel[i*3+1]-=9*dt;P[i*3]+=S.vel[i*3]*dt;P[i*3+1]=Math.max(0.05,P[i*3+1]+S.vel[i*3+1]*dt);P[i*3+2]+=S.vel[i*3+2]*dt;if(S.life[i]<=0)P[i*3+1]=-999;}
    sparks.geometry.attributes.position.needsUpdate=true;sparks.geometry.attributes.color.needsUpdate=true;}
   if(tw){const t=Math.min(1,(now-tw.s)/tw.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null;}
+  if(shimmer){if(RM.matches){shimmer.intensity=0;}else{const t=now/5200,cx=box.c0+box.w/2-16,cz=box.r0+box.h/2-12,R=Math.max(box.w,box.h)/2+1.6,a=t*Math.PI*2;
+    shimmer.position.set(cx+Math.cos(a)*R,1.1,cz+Math.sin(a)*R);shimmer.intensity=gameOver?40:22+6*Math.sin(now/700);}}
   tickThoughts(dt);navTick(now);ctl.update();
   let off=null;if(shake>0&&!RM.matches){off=new THREE.Vector3((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(shake*0.9);cam.position.add(off);shake=Math.max(0,shake-dt*1.4);}
   if(composer)composer.render();else ren.render(scene,cam);if(off)cam.position.sub(off);requestAnimationFrame(loop);}
-window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView,cam,ctl,VIEWS,thought,thoughtLog}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
+window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{get loadT(){return loadT},get part(){return part},drawTV,z,scene,setView,cam,ctl,VIEWS,thought,thoughtLog}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
 renderExps();build();
 running=true;$('#run').textContent='Pause';init3d();
 $('#fixes').innerHTML=FIX3.map(([a,v,n])=>`<li><code>${a}: ${v}</code> ${n}</li>`).join('');
