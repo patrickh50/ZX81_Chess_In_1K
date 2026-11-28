@@ -2,7 +2,7 @@ MIT License
 
 Copyright (c) 2026 Patrick J. Hough
 
-This licence covers the original code of 1K Chess Lab only: the Z80 emulator,
+This licence covers the original code of 1982 Chess Lab only: the Z80 emulator,
 ROM stand-ins, 3D scene, page and build/test scripts. It does NOT cover the
 Chess in 1K machine code by David Horne (src/part1.js, src/part2.js,
 src/part3.js and the copies of those bytes inside index.html), the Your

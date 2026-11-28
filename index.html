@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>1K Chess Lab</title>
+<title>1982 Chess Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -12,7 +12,7 @@
    PICTURE: the live display file as a 3D board with pieces, beside the whole 1K of RAM as blocks
    COLOUR and TYPE: case black, TV paper white, Sinclair-ish red accent; Chakra Petch titles, Plex Mono for code
    LAYOUT: stage first and largest, machine panel beside it, experiments below; stacks on phones */
-:root{color-scheme:dark;--bg:#121212;--case:#1b1b1c;--line:#2c2c2e;--ink:#ecebe6;--dim:#a3a29c;--red:#e3342b;--paper:#f1efe8;--code:#ff6b5e;--disp:#f1efe8;--vars:#3fc1b0;--stack:#b48cff;--sys:#6f8db8}
+:root{color-scheme:dark;--bg:#000;--case:#1b1b1c;--line:#2c2c2e;--ink:#ecebe6;--dim:#a3a29c;--red:#e3342b;--paper:#f1efe8;--code:#ff6b5e;--disp:#f1efe8;--vars:#3fc1b0;--stack:#b48cff;--sys:#6f8db8}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
@@ -80,7 +80,7 @@ body.live #run{box-shadow:0 0 22px #e3342b88}
 .exp{transition:transform .2s,border-color .2s,box-shadow .2s}.exp:hover{transform:translateY(-3px);border-color:#4a4a4e;box-shadow:0 12px 30px #0008}
 .exp.active{box-shadow:0 0 0 1px var(--red),0 10px 34px #e3342b33}
 @media(prefers-reduced-motion:reduce){.topbar::after{animation:none}.exp:hover{transform:none}}
-#stage{position:relative;height:clamp(520px,calc(100vh - 92px),980px);background:radial-gradient(ellipse at 40% 35%,#26262a,#0e0e0f 70%)}
+#stage{position:relative;height:clamp(520px,calc(100vh - 92px),980px);background:#000}
 #stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
 
 .legend{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim);background:#0e0e0fcc;padding:6px 10px;border-radius:8px;max-width:calc(100% - 24px)}
@@ -144,15 +144,15 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
 <body>
 <nav class="topbar" aria-label="Emulator controls">
   <div class="tb1">
-    <a class="brand" href="#top" aria-label="1K Chess Lab">
+    <a class="brand" href="#top" aria-label="1982 Chess Lab">
       <span class="logo"><canvas id="logo3d" width="132" height="88" aria-hidden="true"></canvas>
     <svg class="logo2d" viewBox="0 0 64 40" width="52" height="33" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#121214"/></linearGradient></defs>
       <path d="M4 30 L10 8 H54 L60 30 Z" fill="url(#wg)" stroke="#4a4a4f"/><path d="M2 30 H62 V35 H2 Z" fill="#1a1a1c" stroke="#3a3a3e"/>
       <g fill="#2b2b2f" stroke="#55555a" stroke-width=".6"><rect x="14" y="12" width="36" height="3.4" rx=".8"/><rect x="13" y="16.8" width="38" height="3.4" rx=".8"/><rect x="12" y="21.6" width="40" height="3.4" rx=".8"/></g>
       <rect x="10.5" y="26.2" width="43" height="1.6" fill="#e3342b"/><text x="49" y="11" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="7" fill="#e3342b" text-anchor="end">1K</text></svg></span>
-      <span class="bt"><b>1K Chess</b><i>Lab</i></span>
+      <span class="bt"><b>1982 Chess</b><i>Lab</i></span>
     </a>
-    <h1 class="ttl">Chess in 1K <span>play the computer</span></h1>
+    <h1 class="ttl">Play chess in <span>1K RAM</span></h1>
     <div class="grp views" role="group" aria-label="Camera">
       <button class="chip" data-view="desk" aria-pressed="true">Desk</button>
       <button class="chip" data-view="board">Close-up</button>
@@ -223,7 +223,7 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
   </div>
 </section>
 <section class="band notes">
-  <div class="shout"><h3>Hats off</h3><p>To the <b>Sinclair ZX81</b> (1981): a Z80A, 1 KB of RAM and an 8 KB ROM in a little black wedge, and to <b>David Horne</b>, who fitted chess into it. <b>1K Chess Lab</b> is an HTML emulator of that world. The CPU, memory map and display file are original JavaScript; no Sinclair ROM is used.</p></div>
+  <div class="shout"><h3>Hats off</h3><p>To the <b>Sinclair ZX81</b> (1981): a Z80A, 1 KB of RAM and an 8 KB ROM in a little black wedge, and to <b>David Horne</b>, who fitted chess into it. <b>1982 Chess Lab</b> is an HTML emulator of that world. The CPU, memory map and display file are original JavaScript; no Sinclair ROM is used.</p></div>
   <div><h3>What is real</h3><ul>
     <li>A Z80 interpreter runs the exact Figure 7 bytes at their real addresses, starting from <code>RAND USR 16570</code>.</li>
     <li>The 1K memory map is faithful: system variables, the 574-byte REM, a collapsed display file that grows as text is printed, and the stack just under 17408.</li>
@@ -260,7 +260,7 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
     <dt>Magazine</dt>
     <dd>The desk shows <i>Your Computer</i>, December 1982, pages 68–69, © IPC Business Press Ltd 1982, as a historical illustration. Scanned issues are available at the Internet Archive.</dd>
     <dt>Trademarks</dt>
-    <dd>Sinclair and ZX81 are trademarks of their owner, now Sky. 1K Chess Lab is an independent hobby project, not affiliated with or endorsed by Sky, Sinclair Research or Amstrad. No Sinclair ROM code is included: the ROM routines used are original JavaScript stand-ins.</dd>
+    <dd>Sinclair and ZX81 are trademarks of their owner, now Sky. 1982 Chess Lab is an independent hobby project, not affiliated with or endorsed by Sky, Sinclair Research or Amstrad. No Sinclair ROM code is included: the ROM routines used are original JavaScript stand-ins.</dd>
     <dt>three.js</dt>
     <dd>3D rendering by three.js r170, © 2010–2024 three.js authors, MIT License.
       <details><summary>Full three.js licence</summary><pre>The MIT License
@@ -284,7 +284,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.</pre></details></dd>
-    <dt>1K Chess Lab</dt>
+    <dt>1982 Chess Lab</dt>
     <dd>Emulator, ROM stand-ins, 3D scene and page © 2026 Patrick J. Hough, released under the MIT License. That licence covers this original code only, not the items above.</dd>
   </dl>
 </section>
@@ -689,7 +689,7 @@ const EXPS=[
  {id:'16k',t:'Part 1: 16K pack, RAMTOP not reset',d:'Full 33-byte display rows. DP2\'s offset of 34 assumes collapsed rows, so the squares land in the wrong place, the reason for POKE 16389,72.',p:[],o:{ram:32768,expanded:true,part1:true}},
  {id:'oom',t:'Part 1: longer REM, out of memory',d:'Pad the REM to 760 bytes. The display file can\'t grow, and you get report 4, the 1K wall.',p:[],o:{rem:760,part1:true}},
 ];
-let loadT=null;const LOADMS=3200;let exp=EXPS[0],pokes=[],z,running=false,speed=40,prevScreen=null,wIdx=0,part=3,tapMode='play',wasWaiting=false,BOARD={r0:5,r1:12,c0:2,c1:9},thinkStart=null,lastThink=null;
+let loadT=null,mpShown=false,allowSync=false;const LOADMS=3200;let exp=EXPS[0],pokes=[],z,running=false,speed=40,prevScreen=null,wIdx=0,part=3,tapMode='play',wasWaiting=false,BOARD={r0:5,r1:12,c0:2,c1:9},thinkStart=null,lastThink=null;
 const SECT=[];
 function build(){
   const o=exp.o||{};z=new ZX81(o.ram||17408);
@@ -700,7 +700,7 @@ function build(){
   prevScreen=null;flashes.fill(0);wIdx=0;thinkStart=null;lastThink=null;
   loadT=(part===3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)?performance.now():null;
   if(loadT){prevScreen=Array.from({length:24},()=>[]);for(const p of pieces.values())scene&&scene.remove(p);pieces.clear();}
-  $('.ttl span').textContent=part===3?'play the computer':part===2?'part 2: two players':'part 1: the board';
+
   document.querySelectorAll('#keys .wide').forEach(b=>b.hidden=part!==2);
   if(o.keys)for(const c of o.keys.replace(/\s/g,''))z.press(KC(c));
   renderListing();update(true);
@@ -744,7 +744,7 @@ $('#step').onclick=()=>{stop();z.advance();update();};
 $('#back').onclick=()=>{stop();z.seek(z.steps-1);update();};
 $('#reset').onclick=()=>{stop();build();running=true;$('#run').textContent='Pause';};
 $('#scrub').oninput=e=>{stop();z.seek(+e.target.value);update();};
-function press(c){const k=KC(c);if(k==null)return;z.press(k);if(part===3)thinkStart=z.steps;if(!running){running=true;$('#run').textContent='Pause';}
+function press(c){const k=KC(c);if(k==null)return;z.press(k);mpShown=false;if(part===3)thinkStart=z.steps;if(!running){running=true;$('#run').textContent='Pause';}
   const b=document.querySelector(`#keys button[data-k="${c}"]`);if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),160);}hideInspect();}
 $('#keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)press(k);};
 document.querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>{tapMode=b.dataset.tap;document.querySelectorAll('[data-tap]').forEach(x=>x.setAttribute('aria-pressed',x===b));hideInspect();});
@@ -752,7 +752,7 @@ document.querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>{tapMode=b.data
 function context(){if(part===1||z.done)return{html:z.done?'Program finished. Back in BASIC.':''};
   const C=CFG[part],R=C.ret,W=new Set();for(let a=z.cpu.sp;a<z.ramTop-1&&a<z.cpu.sp+48;a+=2)W.add(z.w(a));
   const mover=z.ram[C.mover()],side=mover===128?'Black':mover===0?'White':null;
-  if(!z.waiting){if(part===3&&W.has(R.think))return{html:`<b>The computer is thinking…</b><br><span>${(z.steps-(thinkStart??z.steps)).toLocaleString()} Z80 instructions so far</span>`};
+  if(!z.waiting){if(part===3&&W.has(R.think))return{html:`<b>The computer is thinking…</b><br><span>${(z.steps-(thinkStart??z.steps)).toLocaleString()} Z80 instructions · each streak is a move it is weighing</span>`};
     return{html:'<b>Working…</b> the 1983 code is checking the move'};}
   if(R.start&&W.has(R.start))return{html:'<b>Who moves first?</b> Press <kbd>W</kbd> or <kbd>B</kbd>',keys:['W','B']};
   const ft=W.has(R.from)?'From':W.has(R.to)?'To':'',rk=W.has(R.rank),fl=W.has(R.file);
@@ -802,7 +802,7 @@ async function init3d(){
     ren.outputColorSpace=THREE.SRGBColorSpace;st.prepend(ren.domElement);
     ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();diag('The graphics card dropped the 3D view. It should come back in a moment; if not, close and reopen the page.',true);});
     ren.domElement.addEventListener('webglcontextrestored',()=>{diag('');prevScreen=null;});
-    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,600);scene.background=new THREE.Color(0x0e0e0f);scene.fog=new THREE.Fog(0x0e0e0f,180,360);
+    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,600);scene.background=new THREE.Color(0x000000);scene.fog=new THREE.Fog(0x000000,180,360);
     ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=6;ctl.maxDistance=240;
     const {RoomEnvironment}=THREE;
     ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
@@ -865,7 +865,7 @@ async function init3d(){
     const ro=new ResizeObserver(()=>{const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();if(!tw&&!introDone)return;if(!tw)setView(curView,true);});ro.observe(st);
     document.fonts.load("600 24px 'IBM Plex Mono'").then(()=>{prevScreen=null;});
     $('.views').onclick=e=>{const v=e.target.dataset?.view;if(v)setView(v);};
-    applyBox(true);diag('');initLogo();const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    applyBox(true);diag('');initLogo();initThoughts();const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
     {const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}
     if(rm){setView('desk',true);introDone=true;}else{setView('high',true);setTimeout(()=>{setView('desk',false,2800);introDone=true;},400);}
     requestAnimationFrame(loop);
@@ -907,18 +907,34 @@ function burst(x,y,z0,n,hot){const S=sparks.userData,P=sparks.geometry.attribute
     S.vel[i*3]=Math.cos(a)*sp;S.vel[i*3+1]=2+Math.random()*3.5;S.vel[i*3+2]=Math.sin(a)*sp;S.life[i]=0.5+Math.random()*0.6;
     const w=hot?1:0.6+Math.random()*0.4;C[i*3]=1.2*w;C[i*3+1]=(hot?0.85:0.45)*w;C[i*3+2]=(hot?0.6:0.3)*w;}}
 const RM=matchMedia('(prefers-reduced-motion:reduce)');
-const pool=[];// pieces that just vanished from a square: {mesh,ch,t}
-function sync3d(){
+const pool=[],captures=[],frags=[];let shake=0,slowmo=0;
+function shatter(c){const v=c.mesh,mat=v.children[0].material,g=new THREE.TetrahedronGeometry(0.13);scene.remove(v);
+  for(let i=0;i<46;i++){const m=new THREE.Mesh(g,mat);m.castShadow=true;const a=Math.random()*Math.PI*2,h=Math.random()*1.6;
+    m.position.set(c.pos.x+(Math.random()-.5)*0.5,0.1+h,c.pos.z+(Math.random()-.5)*0.5);m.rotation.set(Math.random()*6,Math.random()*6,Math.random()*6);
+    const sp=2+Math.random()*4;m.userData={v:new THREE.Vector3(Math.cos(a)*sp,2+Math.random()*5,Math.sin(a)*sp),w:new THREE.Vector3(Math.random()*12,Math.random()*12,Math.random()*12),life:1.6+Math.random()*0.8,s:0.6+Math.random()*1.1};
+    m.scale.setScalar(m.userData.s);scene.add(m);frags.push(m);}
+  burst(c.pos.x,0.4,c.pos.z,60,true);shake=0.5;slowmo=0.9;}
+function tickFx(dtReal){const dt=dtReal*(slowmo>0?0.3:1);slowmo=Math.max(0,slowmo-dtReal);
+  const now=performance.now();for(let i=captures.length-1;i>=0;i--)if(now>=captures[i].at){shatter(captures[i]);captures.splice(i,1);}
+  for(let i=frags.length-1;i>=0;i--){const m=frags[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);
+    if(m.position.y<0.07){m.position.y=0.07;u.v.y*=-0.3;u.v.x*=0.6;u.v.z*=0.6;}m.rotation.x+=u.w.x*dt;m.rotation.y+=u.w.y*dt;
+    u.life-=dt;m.scale.setScalar(u.s*Math.min(1,Math.max(0,u.life)/0.5));if(u.life<=0){scene.remove(m);frags.splice(i,1);}}
+  return dt;}// pieces that just vanished from a square: {mesh,ch,t}
+function searching(){if(part!==3||z.waiting)return false;for(let a=z.cpu.sp;a<z.ramTop-1&&a<z.cpu.sp+48;a+=2)if(z.w(a)===17019)return true;return z.cpu.pc===17046;}
+function sync3d(){if(searching()&&!allowSync)return;allowSync=false;
   let rows=z.screen();let changed=false,nb=0;const now=performance.now(),adds=[];
   if(loadT){const k=Math.min(1,(now-loadT)/LOADMS);let n=Math.floor(k*130);rows=rows.map(r=>r.filter(()=>n-->0));if(k>=1)loadT=null;}
   for(let y=0;y<24;y++)for(let x=0;x<32;x++){const ch=rows[y][x]??-1,pv=prevScreen?prevScreen[y][x]??-1:-2;if(ch!==pv){changed=true;
     if(prevScreen){flashes[y*32+x]=1;if(ch>=0&&nb++<6&&!RM.matches)burst(x-15.5,0.1,y-11.5,5,false);}
-    const key=y*32+x;const old=pieces.get(key);if(old){pieces.delete(key);if(prevScreen){pool.push({mesh:old,ch:old.userData.ch,t:now});}else scene.remove(old);}
+    const key=y*32+x;const old=pieces.get(key);if(old){pieces.delete(key);if(prevScreen){pool.push({mesh:old,ch:old.userData.ch,t:now,key});}else scene.remove(old);}
     if(ch>=0&&y>=BOARD.r0&&y<=BOARD.r1&&x>=BOARD.c0&&x<=BOARD.c1&&'PRNBQK'.includes(ZXCH[ch&127]||'-'))adds.push([key,ch,x,y]);}}
   for(const[key,ch,x,y]of adds){const to=new THREE.Vector3(x-15.5,0,y-11.5);
     const k=pool.findIndex(p=>p.ch===ch&&!p.mesh.userData.dying);
-    if(k>=0&&prevScreen){const p=pool.splice(k,1)[0].mesh;p.userData.anim={from:p.position.clone().setY(0),to,t0:now,dur:520};p.userData.landed=true;pieces.set(key,p);}
-    else{const p=makePiece(ch);if(!p)continue;p.position.copy(to);if(!prevScreen)p.userData.born-=1e4;scene.add(p);pieces.set(key,p);}}
+    if(k>=0&&prevScreen){const p=pool.splice(k,1)[0].mesh;if(part===3&&!(ch&128))arcMove(p.position.clone(),to);
+      const vi=pool.findIndex(q=>q.key===key&&((q.ch^ch)&128));let dur=520;
+      if(vi>=0&&!RM.matches){const v=pool.splice(vi,1)[0].mesh;dur=900;captures.push({mesh:v,at:now+dur*0.92,pos:to.clone()});}
+      p.userData.anim={from:p.position.clone().setY(0),to,t0:now,dur};p.userData.landed=true;pieces.set(key,p);continue;}
+    {const p=makePiece(ch);if(!p)continue;p.position.copy(to);if(!prevScreen)p.userData.born-=1e4;scene.add(p);pieces.set(key,p);}}
   if(changed){drawTV(rows);prevScreen=rows.map(r=>r.slice());}
 }
 // legal destinations the 1983 code put in its list at 16446 (count) / 16447.. (offsets from DP2)
@@ -962,6 +978,33 @@ function navTick(now){const d=z.steps-lastNavSteps,dt=Math.max(1,now-lastNavT);l
     x.beginPath();ipsHist.forEach((v,i)=>{const px=i/(ipsHist.length-1)*W,py=H-2-Math.log10(1+v)/mx*(H-4);i?x.lineTo(px,py):x.moveTo(px,py);});x.strokeStyle='#ff8a7a';x.lineWidth=2;x.stroke();}
   if(logo)logo(now);}
 // ---------- spinning 3D ZX81 in the logo ----------
+// ---------- the engine's thoughts, made visible ----------
+let streaks,dots,arcs=[],thinkN=0;const NS=160;
+function addrCell(a){for(let r=23;r>=0;r--){const s=z.rowStart(r);if(a>=s)return[r,a-s];}return null;}
+function initThoughts(){const pos=new Float32Array(NS*6),col=new Float32Array(NS*6);const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  streaks=new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));streaks.frustumCulled=false;streaks.userData={n:0,life:new Float32Array(NS)};scene.add(streaks);
+  const dg=new THREE.CircleGeometry(0.34,24);dg.rotateX(-Math.PI/2);
+  dots=new THREE.InstancedMesh(dg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NS);
+  dots.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(NS*3),3);dots.frustumCulled=false;scene.add(dots);
+  const m=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<NS;i++)dots.setMatrixAt(i,m);}
+function thought(from,to){if(!streaks||RM.matches)return;const a=addrCell(from),b=addrCell(to);if(!a||!b)return;thinkN++;
+  const S=streaks.userData,i=S.n;S.n=(S.n+1)%NS;S.life[i]=1;const P=streaks.geometry.attributes.position.array;
+  P.set([a[1]-15.5,0.35,a[0]-11.5,b[1]-15.5,0.35,b[0]-11.5],i*6);dots.userData[i]=b;}
+function tickThoughts(dt){if(!streaks)return;const S=streaks.userData,C=streaks.geometry.attributes.color.array,m=new THREE.Matrix4(),c=new THREE.Color();
+  for(let i=0;i<NS;i++){const l=S.life[i];if(l<=0){C.fill(0,i*6,i*6+6);m.makeScale(0,0,0);dots.setMatrixAt(i,m);continue;}
+    const k=l*l;C.set([0.4*k,0.9*k,1.6*k,1.6*k,0.7*k,0.25*k],i*6);
+    const b=dots.userData[i];if(b){const s=0.5+0.6*(1-l);m.makeScale(s,1,s).setPosition(b[1]-15.5,0.06,b[0]-11.5);dots.setMatrixAt(i,m);c.setRGB(1.0*k,0.38*k,0.12*k);dots.setColorAt(i,c);}
+    S.life[i]=Math.max(0,l-dt*1.6);}
+  streaks.geometry.attributes.position.needsUpdate=true;streaks.geometry.attributes.color.needsUpdate=true;dots.instanceMatrix.needsUpdate=true;dots.instanceColor.needsUpdate=true;
+  for(let i=arcs.length-1;i>=0;i--){const a=arcs[i],t=(performance.now()-a.t0)/1800;
+    if(t>=1){scene.remove(a.mesh);a.mesh.geometry.dispose();arcs.splice(i,1);continue;}
+    a.mesh.material.opacity=t<0.15?t/0.15:1-(t-0.15)/0.85;a.mesh.geometry.setDrawRange(0,Math.floor(a.n*Math.min(1,t*3))*6*8);}}
+function arcMove(from,to){if(RM.matches)return;const mid=from.clone().add(to).multiplyScalar(0.5);mid.y=2.2+from.distanceTo(to)*0.25;
+  const curve=new THREE.QuadraticBezierCurve3(from.clone().setY(0.4),mid,to.clone().setY(0.4)),n=48;
+  const g=new THREE.TubeGeometry(curve,n,0.07,8,false);
+  const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,0.9,0.35),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  scene.add(mesh);arcs.push({mesh,t0:performance.now(),n});burst(to.x,0.3,to.z,24,true);}
 let logo=null;
 function initLogo(){try{const cv=$('#logo3d');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(66,44,false);
   r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
@@ -984,12 +1027,12 @@ function loop(now){try{loopBody(now);}catch(e){diag('3D error: '+e.message,true)
 let last=performance.now();
 function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=Math.max(last,now);
   if(running){const wasW=z.waiting;
-    if(part===3&&speed>=40&&!z.waiting){const t0=performance.now();let n=0;while(!z.done){if(!z.advance())break;if((++n&1023)===0&&performance.now()-t0>12)break;}}
-    else{const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;}}
+    if(part===3&&speed>=40&&!z.waiting){const t0=performance.now();let n=0;while(!z.done){if(!z.advance())break;if(z.cpu.pc===17046&&!mpShown){mpShown=true;allowSync=true;break;}if(z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);if((++n&1023)===0&&performance.now()-t0>12)break;}}
+    else{const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;if(part===3&&z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);}}
     if(part===3){if(thinkStart==null&&!z.waiting&&z.steps<z.tl.frontier+1)thinkStart=z.steps;if(z.waiting&&thinkStart!=null){lastThink=z.steps-thinkStart;thinkStart=null;}}if(z.done){running=false;$('#run').textContent='Run';}update();if(!z.waiting)maybeRelist();}
   document.body.classList.toggle('live',running);if(loadT)update();
   if(noGL){navTick(now);fallbackText();requestAnimationFrame(loop);return;}
-  sync3d();applyBox(false);
+  tickFx(dt);sync3d();applyBox(false);
   const m4=new THREE.Matrix4(),rx=new THREE.Matrix4().makeRotationX(-Math.PI/2),v3=new THREE.Vector3();
   for(let i=0;i<768;i++){const f=flashes[i];if(f===0)continue;const s=Math.max(0,f-dt*2.6);m4.copy(rx).scale(v3.set(s,s,1)).setPosition((i%32)-15.5,0.02,Math.floor(i/32)-11.5);glowMesh.setMatrixAt(i,m4);flashes[i]=s;}
   glowMesh.instanceMatrix.needsUpdate=true;
@@ -1007,7 +1050,9 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
     S.vel[i*3+1]-=9*dt;P[i*3]+=S.vel[i*3]*dt;P[i*3+1]=Math.max(0.05,P[i*3+1]+S.vel[i*3+1]*dt);P[i*3+2]+=S.vel[i*3+2]*dt;if(S.life[i]<=0)P[i*3+1]=-999;}
    sparks.geometry.attributes.position.needsUpdate=true;sparks.geometry.attributes.color.needsUpdate=true;}
   if(tw){const t=Math.min(1,(now-tw.s)/tw.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null;}
-  navTick(now);ctl.update();if(composer)composer.render();else ren.render(scene,cam);requestAnimationFrame(loop);}
+  tickThoughts(dt);navTick(now);ctl.update();
+  let off=null;if(shake>0&&!RM.matches){off=new THREE.Vector3((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(shake*0.9);cam.position.add(off);shake=Math.max(0,shake-dt*1.4);}
+  if(composer)composer.render();else ren.render(scene,cam);if(off)cam.position.sub(off);requestAnimationFrame(loop);}
 window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
 renderExps();build();
 running=true;$('#run').textContent='Pause';init3d();

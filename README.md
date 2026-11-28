@@ -1,4 +1,4 @@
-# 1K Chess Lab
+# 1982 Chess Lab: Play chess in 1K RAM
 
 **Play it:** https://patrickh50.github.io/ZX81_Chess_In_1K/
 
@@ -38,6 +38,8 @@ Other modes, under **Experiments**:
 - **Tap to inspect:** tap any square to see the byte behind it and which instruction wrote it.
 - **Live prompts:** the panel reads the Z80 stack to show what the program is waiting for.
 - **Thinking counter:** counts the instructions in the computer's search.
+- **The engine's thoughts, made visible:** while the computer searches, a streak flashes for every candidate move it tries (each call to its PMOVE routine), and its chosen move draws a glowing arc.
+- **Cinematic captures:** a captured piece shatters, with slow motion and a camera shake.
 
 ## Repository layout
 

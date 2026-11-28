@@ -23,7 +23,7 @@ See `docs/TRANSCRIPTION.md` for the details.
 
 ## Trademarks
 
-Sinclair and ZX81 are trademarks of their owner, currently Sky. 1K Chess Lab is an independent hobby project. It is not affiliated with or endorsed by Sky, Sinclair Research or Amstrad, and contains no Sinclair ROM code.
+Sinclair and ZX81 are trademarks of their owner, currently Sky. 1982 Chess Lab is an independent hobby project. It is not affiliated with or endorsed by Sky, Sinclair Research or Amstrad, and contains no Sinclair ROM code.
 
 ## Third-party components
 
