@@ -25,7 +25,30 @@ h1,h2{font-family:'Chakra Petch',sans-serif;line-height:1.05;margin:0;text-wrap:
 .ttl{font-size:20px;line-height:1;white-space:nowrap;margin:0}.ttl span{background:linear-gradient(90deg,#ff6b5e,#ffb08a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.views{margin-left:auto}
 .ctl button,.ctl select{min-height:40px;padding:0 12px;font-size:15px}.ctl .primary{min-width:80px}
-.credit{margin:0;font-size:13px;color:var(--dim)}.credit a{color:var(--ink)}
+.credit{margin:0;font-size:12px;color:var(--dim)}.credit a{color:var(--ink)}
+.topbar{background:radial-gradient(ellipse 30% 140% at 3% 0%,#e3342b26,transparent 70%),linear-gradient(#141416ee,#0b0b0cee)!important}
+.logo{position:relative;width:66px;height:44px;flex:none}.logo canvas{width:66px;height:44px;display:none;filter:drop-shadow(0 6px 14px #e3342b66)}
+.logo.live canvas{display:block}.logo.live .logo2d{display:none}
+.bt b{background:linear-gradient(100deg,var(--ink) 42%,#fff 50%,var(--ink) 58%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,70%{background-position:100% 0}100%{background-position:0 0}}
+.grp.views,.grp.ctl{background:#ffffff08;border:1px solid #ffffff12;border-radius:14px;padding:4px;box-shadow:inset 0 1px 0 #ffffff0c}
+.console{flex:1;display:flex;align-items:center;gap:14px;min-width:0;height:34px;padding:0 12px;border-radius:10px;background:#050506;border:1px solid #26262a;box-shadow:inset 0 0 18px #000,0 0 0 1px #000}
+.led{display:flex;align-items:center;gap:7px;flex:none;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em}
+.led i{width:10px;height:10px;border-radius:50%;background:#555;box-shadow:0 0 0 2px #0008}
+.led.think i{background:#ff3b2e;box-shadow:0 0 10px #ff3b2e,0 0 20px #ff3b2e88;animation:blink .35s steps(2) infinite}.led.think b{color:#ff6b5e}
+.led.wait i{background:#3ddc84;box-shadow:0 0 10px #3ddc84aa;animation:breathe 2s ease-in-out infinite}.led.wait b{color:#7ff0b0}
+.led.pause i{background:#f5b83d;box-shadow:0 0 8px #f5b83d99}.led.pause b{color:#f5c76a}
+.led.load i{background:#5aa8ff;box-shadow:0 0 10px #5aa8ff;animation:blink .2s steps(2) infinite}.led.load b{color:#8cc4ff}
+@keyframes blink{50%{opacity:.35}}@keyframes breathe{50%{opacity:.45}}
+.tick{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font:12px 'IBM Plex Mono',monospace;color:#7d7c77;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%);display:flex;justify-content:flex-end;gap:16px}
+.tick span{flex:none}.tick span b{color:#c9a24a;font-weight:600;margin-right:6px}.tick span:last-child{color:#fff;text-shadow:0 0 8px #ff6b5e}.tick span:last-child b{color:#ff6b5e}
+.meter2,.mem2{display:flex;align-items:center;gap:6px;flex:none;font:600 13px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+.meter2 canvas{width:90px;height:20px}.meter2 b{min-width:58px;text-align:right}.meter2 small,.mem2 small{color:var(--dim);font-weight:400;font-size:11px}
+.mem2 .bar{width:44px;height:6px;border-radius:3px;background:#222;overflow:hidden}.mem2 .bar i{display:block;height:100%;background:linear-gradient(90deg,#3fc1b0,#7ff0d8);box-shadow:0 0 8px #3fc1b0}
+body.live #run{background:linear-gradient(110deg,#c9261e 30%,#ff6b5e 50%,#c9261e 70%) 0 0/250% 100%;animation:runglow 1.4s linear infinite}
+@keyframes runglow{to{background-position:-250% 0}}
+@media(max-width:900px){.tick,.mem2{display:none}}
+@media(prefers-reduced-motion:reduce){.bt b,.led i,body.live #run{animation:none}}
 .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
 .brand svg{filter:drop-shadow(0 4px 10px #e3342b55);transition:transform .3s}.brand:hover svg{transform:rotate(-4deg) scale(1.06)}
 .bt{display:flex;align-items:baseline;gap:1px;font-family:'Chakra Petch',sans-serif;line-height:1}
@@ -41,7 +64,7 @@ h1,h2{font-family:'Chakra Petch',sans-serif;line-height:1.05;margin:0;text-wrap:
 .stats div::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--red),#ff9a6b)}
 .stats b{display:block;font:700 clamp(24px,3vw,34px)/1 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums}
 .stats span{font-size:13px;color:var(--dim)}
-@media(max-width:700px){.topbar{position:relative}.views{margin-left:0}.ttl{font-size:17px}.specs li:nth-child(n+3),.credit{display:none}.brand svg{width:40px}.ctl{width:100%}.ctl select{flex:1}}
+@media(max-width:700px){.topbar{position:relative}.views{margin-left:0}.ttl{font-size:17px}.credit{display:none}.console{gap:10px}.brand svg{width:40px}.ctl{width:100%}.ctl select{flex:1}}
 main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
 #diag{display:none;position:absolute;right:12px;top:12px;max-width:min(420px,calc(100% - 24px));z-index:2;font:13px/1.4 'IBM Plex Mono',monospace;background:#0e0e0fdd;color:var(--dim);padding:8px 10px;border-radius:8px}#diag.bad{color:#fff;background:#8f1d17;top:12px}
 #inspect{position:absolute;right:12px;bottom:12px;z-index:3;width:min(360px,calc(100% - 24px));background:#141416ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #3a3a3d;border-left:3px solid var(--red);border-radius:12px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;box-shadow:0 18px 50px #000a}
@@ -122,10 +145,11 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
 <nav class="topbar" aria-label="Emulator controls">
   <div class="tb1">
     <a class="brand" href="#top" aria-label="1K Chess Lab">
-    <svg viewBox="0 0 64 40" width="52" height="33" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#121214"/></linearGradient></defs>
+      <span class="logo"><canvas id="logo3d" width="132" height="88" aria-hidden="true"></canvas>
+    <svg class="logo2d" viewBox="0 0 64 40" width="52" height="33" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#121214"/></linearGradient></defs>
       <path d="M4 30 L10 8 H54 L60 30 Z" fill="url(#wg)" stroke="#4a4a4f"/><path d="M2 30 H62 V35 H2 Z" fill="#1a1a1c" stroke="#3a3a3e"/>
       <g fill="#2b2b2f" stroke="#55555a" stroke-width=".6"><rect x="14" y="12" width="36" height="3.4" rx=".8"/><rect x="13" y="16.8" width="38" height="3.4" rx=".8"/><rect x="12" y="21.6" width="40" height="3.4" rx=".8"/></g>
-      <rect x="10.5" y="26.2" width="43" height="1.6" fill="#e3342b"/><text x="49" y="11" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="7" fill="#e3342b" text-anchor="end">1K</text></svg>
+      <rect x="10.5" y="26.2" width="43" height="1.6" fill="#e3342b"/><text x="49" y="11" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="7" fill="#e3342b" text-anchor="end">1K</text></svg></span>
       <span class="bt"><b>1K Chess</b><i>Lab</i></span>
     </a>
     <h1 class="ttl">Chess in 1K <span>play the computer</span></h1>
@@ -149,10 +173,13 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
     </div>
   </div>
   <div class="tb2">
-    <ul class="specs" aria-label="Machine specification">
-      <li><b>Sinclair ZX81</b> 1981</li><li><b>Z80A</b> 3.25 MHz</li><li><b>1 KB</b> RAM</li><li><b>8 KB</b> ROM</li><li><b>32×24</b> text</li>
-    </ul>
-    <p class="credit">An HTML emulator for the Sinclair ZX81 · Chess in 1K © David Horne 1982–83 · <a href="#credits">Credits &amp; licences</a></p>
+    <div class="console" aria-live="off">
+      <span class="led" id="led"><i></i><b id="ledtxt">LOADING</b></span>
+      <div class="tick" id="tick" aria-hidden="true"></div>
+      <span class="meter2" title="Z80 instructions per second, last few seconds"><canvas id="spark" width="180" height="40"></canvas><b id="ips">0</b><small>instr/s</small></span>
+      <span class="mem2" title="Free bytes of the 1 KB"><b id="free2">0</b><small>bytes free</small><span class="bar"><i id="freebar"></i></span></span>
+    </div>
+    <p class="credit"><span>Sinclair ZX81 · Z80A 3.25 MHz · 1 KB</span> · Chess in 1K © David Horne 1982–83 · <a href="#credits">Credits &amp; licences</a></p>
   </div>
 </nav>
 <main id="top">
@@ -231,7 +258,7 @@ kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid 
     <dt>Part 3 transcription</dt>
     <dd>Part 3 was rebuilt from Ian Collier's scan and OCR transcription of the February 1983 article (users.ox.ac.uk/~uzdm0006/scans/1kchess), cross-checked against the page images and repaired byte by byte.</dd>
     <dt>Magazine</dt>
-    <dd><i>Your Computer</i> © IPC Business Press Ltd 1982–83. No magazine pages are reproduced here; the listings were transcribed and checked against them.</dd>
+    <dd>The desk shows <i>Your Computer</i>, December 1982, pages 68–69, © IPC Business Press Ltd 1982, as a historical illustration. Scanned issues are available at the Internet Archive.</dd>
     <dt>Trademarks</dt>
     <dd>Sinclair and ZX81 are trademarks of their owner, now Sky. 1K Chess Lab is an independent hobby project, not affiliated with or endorsed by Sky, Sinclair Research or Amstrad. No Sinclair ROM code is included: the ROM routines used are original JavaScript stand-ins.</dd>
     <dt>three.js</dt>
@@ -783,12 +810,10 @@ async function init3d(){
     scene.add(new THREE.HemisphereLight(0xffffff,0x303034,0.45));
     const sun=new THREE.DirectionalLight(0xfff3e0,2.9);sun.position.set(-26,20,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
     Object.assign(sun.shadow.camera,{left:-40,right:40,top:30,bottom:-30,near:1,far:120});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;scene.add(sun);
-    // desk: plain dark wood-grain surface (no magazine scan in the public build)
-    {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#2b2420';x.fillRect(0,0,512,512);
-     for(let k=0;k<90;k++){x.strokeStyle=`rgba(${55+Math.random()*20|0},${42+Math.random()*14|0},${34+Math.random()*10|0},${0.12+Math.random()*0.15})`;x.lineWidth=1+Math.random()*3;
-       const y=Math.random()*512;x.beginPath();x.moveTo(0,y);for(let t=0;t<=512;t+=32)x.lineTo(t,y+Math.sin(t/60+k)*4);x.stroke();}
-     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);
-     const desk=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshStandardMaterial({map:t,roughness:0.75}));desk.rotation.x=-Math.PI/2;desk.position.set(-3.5,-1.26,-3.6);desk.receiveShadow=true;scene.add(desk);}
+    // the original magazine spread lying on the desk (Your Computer, Dec 1982, pp 68-69)
+    {const MW=32,MH=MW*1260/1803;const mag=new THREE.Mesh(new THREE.PlaneGeometry(MW,MH),new THREE.MeshStandardMaterial({color:0x2b2420,roughness:1,envMapIntensity:0.05}));
+     mag.rotation.x=-Math.PI/2;mag.rotation.z=0.035;mag.position.set(-3.5,-1.26,-3.6);mag.receiveShadow=true;scene.add(mag);
+     new THREE.TextureLoader().load('./magazine.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ren.capabilities.getMaxAnisotropy();mag.material.map=t;mag.material.color.set(0xb9b4aa);mag.material.needsUpdate=true;},undefined,()=>{});}
     // case slab + TV paper
     slabMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,1),new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:0.55}));slabMesh.position.y=-0.62;slabMesh.receiveShadow=true;slabMesh.castShadow=true;scene.add(slabMesh);
     redMesh=new THREE.Mesh(new THREE.BoxGeometry(1,0.18,0.45),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.2,0.16),toneMapped:false}));redMesh.position.y=-0.25;scene.add(redMesh);
@@ -840,7 +865,7 @@ async function init3d(){
     const ro=new ResizeObserver(()=>{const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();if(!tw&&!introDone)return;if(!tw)setView(curView,true);});ro.observe(st);
     document.fonts.load("600 24px 'IBM Plex Mono'").then(()=>{prevScreen=null;});
     $('.views').onclick=e=>{const v=e.target.dataset?.view;if(v)setView(v);};
-    applyBox(true);diag('');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    applyBox(true);diag('');initLogo();const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
     {const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}
     if(rm){setView('desk',true);introDone=true;}else{setView('high',true);setTimeout(()=>{setView('desk',false,2800);introDone=true;},400);}
     requestAnimationFrame(loop);
@@ -865,7 +890,7 @@ function applyBox(snap){const T=targetBox();Object.assign(boxT,T);if(snap)Object
   slabMesh.scale.set(box.w+2.6,1,box.h+2.6);slabMesh.position.set(cx,-0.62,cz);
   redMesh.scale.set(box.w+2.62,1,1);redMesh.position.set(cx,-0.25,cz+box.h/2+1.08);
   VIEWS.board={t:[cx,0.4,cz+0.9],dir:[0.05,1,0.5],span:Math.max(box.w,box.h)-0.5};
-  VIEWS.desk={t:[cx,0,cz+0.5],dir:[0,1,0.62],span:Math.max(box.w,box.h)+9};}
+  VIEWS.desk={t:[-4,0,-2.6],dir:[0,1,0.62],span:30.5};}
 function setView(v,instant,dur=800){curView=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
   const V=VIEWS[v],d=new THREE.Vector3(...V.dir).normalize();const fov=cam.fov*Math.PI/180;const span=V.span/Math.min(1,cam.aspect*0.92);const dist=span/2/Math.tan(fov/2)+(v==='board'?1.5:3);
   const to=new THREE.Vector3(...V.t).addScaledVector(d,dist),tt=new THREE.Vector3(...V.t);
@@ -920,6 +945,41 @@ function inspect(y,x){if(y<0||y>23||x<0||x>31)return hideInspect();const rows=z.
     h=`<b>Row ${y}, column ${x}: ${nm}${piece&&y>=BOARD.r0&&y<=BOARD.r1?', '+(ch&128?'black ':'white ')+piece:''}</b><p>Character code ${ch} at address ${a}, which is D_FILE + ${a-z.w(SV.D_FILE)}.</p><p>${who}</p>${insp!==null?`<button id="jump">Jump the timeline to step ${insp}</button>`:''}`;}
   const el=$('#inspect');el.innerHTML=h+'<button class="x" aria-label="Close" id="ix">×</button>';el.hidden=false;
   $('#ix').onclick=hideInspect;const j=$('#jump');if(j)j.onclick=()=>{stop();z.seek(insp);update();};}
+// ---------- live console in the nav ----------
+const ticks=[],ipsHist=new Array(90).fill(0);let lastNavSteps=0,lastNavT=performance.now(),tickFrame=0,ipsSm=0;
+function navTick(now){const d=z.steps-lastNavSteps,dt=Math.max(1,now-lastNavT);lastNavSteps=z.steps;lastNavT=now;
+  const ips=d<0?0:d*1000/dt;ipsSm=ipsSm*0.85+ips*0.15;ipsHist.push(Math.max(0,ips));ipsHist.shift();
+  const led=$('#led'),st=loadT?'load':!running?'pause':z.done?'pause':z.waiting?'wait':'think';
+  if(led.dataset.s!==st){led.dataset.s=st;led.className='led '+st;$('#ledtxt').textContent={load:'LOADING',pause:z.done?'STOPPED':'PAUSED',wait:part===3?'YOUR MOVE':'WAITING',think:part===3&&!z.waiting?'THINKING':'RUNNING'}[st];}
+  if(++tickFrame%3===0){const pc=z.cpu.pc;const t=pc<0x4000?(ROMNAME[pc]||'ROM').replace(' (stand-in)',''):disasm(a=>z.ram[a],pc,LAB).text;
+    const key=pc+t;if(ticks[ticks.length-1]?.k!==key){ticks.push({k:key,pc,t});if(ticks.length>14)ticks.shift();
+      $('#tick').innerHTML=ticks.map(x=>`<span><b>${x.pc}</b>${x.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('');}
+    $('#ips').textContent=ipsSm>=1e6?(ipsSm/1e6).toFixed(2)+'M':ipsSm>=1e3?Math.round(ipsSm/1e3)+'k':Math.round(ipsSm);
+    const free=Math.max(0,z.cpu.sp-z.w(SV.STKEND));$('#free2').textContent=free;$('#freebar').style.width=Math.min(100,free/2.5)+'%';
+    const c=$('#spark'),x=c.getContext('2d'),W=c.width,H=c.height,mx=Math.log10(1+Math.max(1e5,...ipsHist));x.clearRect(0,0,W,H);
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#ff6b5ecc');g.addColorStop(1,'#ff6b5e00');x.beginPath();x.moveTo(0,H);
+    ipsHist.forEach((v,i)=>x.lineTo(i/(ipsHist.length-1)*W,H-2-Math.log10(1+v)/mx*(H-4)));x.lineTo(W,H);x.fillStyle=g;x.fill();
+    x.beginPath();ipsHist.forEach((v,i)=>{const px=i/(ipsHist.length-1)*W,py=H-2-Math.log10(1+v)/mx*(H-4);i?x.lineTo(px,py):x.moveTo(px,py);});x.strokeStyle='#ff8a7a';x.lineWidth=2;x.stroke();}
+  if(logo)logo(now);}
+// ---------- spinning 3D ZX81 in the logo ----------
+let logo=null;
+function initLogo(){try{const cv=$('#logo3d');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(66,44,false);
+  r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1.5,0.1,50);cam.position.set(0,1.35,2.75);cam.lookAt(0,0.1,0);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x303036,2.2));const k=new THREE.DirectionalLight(0xffffff,2.4);k.position.set(2,4,3);sc.add(k);
+  const rim=new THREE.PointLight(0xff3b2e,16,8);rim.position.set(-1.5,0.8,-1.5);sc.add(rim);
+  const grp=new THREE.Group();sc.add(grp);
+  const sh=new THREE.Shape();sh.moveTo(-0.85,0);sh.lineTo(0.85,0);sh.lineTo(0.85,0.12);sh.lineTo(-0.85,0.36);sh.lineTo(-0.85,0);
+  const body=new THREE.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:2});body.translate(0,0,-0.8);body.rotateY(Math.PI/2);
+  grp.add(new THREE.Mesh(body,new THREE.MeshStandardMaterial({color:0x2c2c31,roughness:0.35,metalness:0.3})));
+  const slope=Math.atan2(0.24,1.7),keyG=new THREE.BoxGeometry(0.11,0.025,0.09),keyM=new THREE.MeshStandardMaterial({color:0x5a5a62,roughness:0.5});
+  const keys=new THREE.InstancedMesh(keyG,keyM,40),m=new THREE.Matrix4(),q=new THREE.Quaternion().setFromEuler(new THREE.Euler(slope,0,0));
+  for(let r2=0;r2<4;r2++)for(let c2=0;c2<10;c2++){const zz=0.42-r2*0.15,yy=0.12+(0.85-zz)/1.7*0.24+0.02;m.compose(new THREE.Vector3(-0.66+c2*0.147+(r2%2)*0.04,yy,zz),q,new THREE.Vector3(1,1,1));keys.setMatrixAt(r2*10+c2,m);}
+  grp.add(keys);const stripe=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.012,0.04),new THREE.MeshBasicMaterial({color:new THREE.Color(1.8,0.25,0.18),toneMapped:false}));
+  stripe.position.set(0,0.12+(0.85-0.6)/1.7*0.24+0.02,0.6);stripe.rotation.x=slope;grp.add(stripe);
+  $('.logo').classList.add('live');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  logo=now=>{if(!rm){grp.rotation.y=Math.sin(now/2400)*0.75;grp.position.y=Math.sin(now/900)*0.03;rim.intensity=z.waiting||!running?6:9+Math.sin(now/90)*5;}r.render(sc,cam);};
+}catch(e){console.warn('logo off',e);logo=null;}}
 function loop(now){try{loopBody(now);}catch(e){diag('3D error: '+e.message,true);console.error(e);}}
 let last=performance.now();
 function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=Math.max(last,now);
@@ -928,7 +988,7 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
     else{const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;}}
     if(part===3){if(thinkStart==null&&!z.waiting&&z.steps<z.tl.frontier+1)thinkStart=z.steps;if(z.waiting&&thinkStart!=null){lastThink=z.steps-thinkStart;thinkStart=null;}}if(z.done){running=false;$('#run').textContent='Run';}update();if(!z.waiting)maybeRelist();}
   document.body.classList.toggle('live',running);if(loadT)update();
-  if(noGL){fallbackText();requestAnimationFrame(loop);return;}
+  if(noGL){navTick(now);fallbackText();requestAnimationFrame(loop);return;}
   sync3d();applyBox(false);
   const m4=new THREE.Matrix4(),rx=new THREE.Matrix4().makeRotationX(-Math.PI/2),v3=new THREE.Vector3();
   for(let i=0;i<768;i++){const f=flashes[i];if(f===0)continue;const s=Math.max(0,f-dt*2.6);m4.copy(rx).scale(v3.set(s,s,1)).setPosition((i%32)-15.5,0.02,Math.floor(i/32)-11.5);glowMesh.setMatrixAt(i,m4);flashes[i]=s;}
@@ -947,7 +1007,7 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
     S.vel[i*3+1]-=9*dt;P[i*3]+=S.vel[i*3]*dt;P[i*3+1]=Math.max(0.05,P[i*3+1]+S.vel[i*3+1]*dt);P[i*3+2]+=S.vel[i*3+2]*dt;if(S.life[i]<=0)P[i*3+1]=-999;}
    sparks.geometry.attributes.position.needsUpdate=true;sparks.geometry.attributes.color.needsUpdate=true;}
   if(tw){const t=Math.min(1,(now-tw.s)/tw.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null;}
-  ctl.update();if(composer)composer.render();else ren.render(scene,cam);requestAnimationFrame(loop);}
+  navTick(now);ctl.update();if(composer)composer.render();else ren.render(scene,cam);requestAnimationFrame(loop);}
 window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
 renderExps();build();
 running=true;$('#run').textContent='Pause';init3d();

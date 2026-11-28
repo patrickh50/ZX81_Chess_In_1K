@@ -17,11 +17,9 @@ It is reproduced here, credited and unmodified, for non-commercial study and his
 
 See `docs/TRANSCRIPTION.md` for the details.
 
-If you are David Horne or represent him and would like this changed or removed, please open an issue.
-
 ## Your Computer magazine
 
-*Your Computer* © IPC Business Press Ltd 1982–83. No magazine pages are reproduced in this repository.
+*Your Computer* © IPC Business Press Ltd 1982–83. `magazine.jpg` (December 1982, pages 68–69) is shown on the 3D desk as a historical illustration; scanned issues are available at the Internet Archive.
 
 ## Trademarks
 
