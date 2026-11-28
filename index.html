@@ -49,6 +49,7 @@ h1,h2{font-family:'Chakra Petch',sans-serif;line-height:1.05;margin:0;text-wrap:
 .led.think i{background:#ff3b2e;box-shadow:0 0 10px #ff3b2e,0 0 20px #ff3b2e88;animation:blink .35s steps(2) infinite}.led.think b{color:#ff6b5e}
 .led.wait i{background:#3ddc84;box-shadow:0 0 10px #3ddc84aa;animation:breathe 2s ease-in-out infinite}.led.wait b{color:#7ff0b0}
 .led.pause i{background:#f5b83d;box-shadow:0 0 8px #f5b83d99}.led.pause b{color:#f5c76a}
+.led.over i{background:#ffd34d;box-shadow:0 0 12px #ffd34d}.led.over b{color:#ffe08a}
 .led.load i{background:#5aa8ff;box-shadow:0 0 10px #5aa8ff;animation:blink .2s steps(2) infinite}.led.load b{color:#8cc4ff}
 @keyframes blink{50%{opacity:.35}}@keyframes breathe{50%{opacity:.45}}
 .tick{flex:1;min-width:0;overflow:hidden;white-space:nowrap;font:12px 'IBM Plex Mono',monospace;color:#7d7c77;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%);display:flex;justify-content:flex-end;gap:16px}
@@ -700,7 +701,8 @@ const EXPS=[
  {id:'16k',t:'Part 1: 16K pack, RAMTOP not reset',d:'Full 33-byte display rows. DP2\'s offset of 34 assumes collapsed rows, so the squares land in the wrong place, the reason for POKE 16389,72.',p:[],o:{ram:32768,expanded:true,part1:true}},
  {id:'oom',t:'Part 1: longer REM, out of memory',d:'Pad the REM to 760 bytes. The display file can\'t grow, and you get report 4, the 1K wall.',p:[],o:{rem:760,part1:true}},
 ];
-let loadT=null,mpShown=false,allowSync=false;const LOADMS=3200;let exp=EXPS[0],pokes=[],z,running=false,speed=40,prevScreen=null,wIdx=0,part=3,tapMode='play',wasWaiting=false,BOARD={r0:5,r1:12,c0:2,c1:9},thinkStart=null,lastThink=null;
+let loadT=null,mpShown=false,allowSync=false,gameOver=null;
+const atEnd=()=>part===3&&z.cpu.pc===17116&&(z.cpu.f&0x40);const LOADMS=3200;let exp=EXPS[0],pokes=[],z,running=false,speed=40,prevScreen=null,wIdx=0,part=3,tapMode='play',wasWaiting=false,BOARD={r0:5,r1:12,c0:2,c1:9},thinkStart=null,lastThink=null;
 const SECT=[];
 function build(){
   const o=exp.o||{};z=new ZX81(o.ram||17408);
@@ -708,7 +710,7 @@ function build(){
   if(part===3){const d=DISPLAY3.slice();for(const[i,v]of OPENINGS3[o.opening||'king'])d[i]=v;
     z.loadTape3(bytesOf(PART3),d);for(const[a,v]of[...exp.p,...pokes])z.ram[a]=v;z.call(16959);z.initTimeline(1000);}
   else{z.load([...bytesOf(SECTS[part]),...exp.p,...pokes],o.rem||574,FILL,!!o.expanded);z.call(16570);z.initTimeline();}
-  prevScreen=null;flashes.fill(0);wIdx=0;thinkStart=null;lastThink=null;
+  prevScreen=null;flashes.fill(0);wIdx=0;thinkStart=null;lastThink=null;gameOver=null;
   loadT=(part===3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)?performance.now():null;
   if(loadT){prevScreen=Array.from({length:24},()=>[]);for(const p of pieces.values())scene&&scene.remove(p);pieces.clear();}
 
@@ -742,7 +744,7 @@ function update(force){
   $('#log').textContent=z.log.slice(-2).join(' · ');
   $('#stepno').textContent=`${z.steps.toLocaleString()} / ${z.tl.frontier.toLocaleString()}`;$('#scrub').max=z.tl.frontier;$('#scrub').value=z.steps;
   const cx=loadT?{html:'<b>LOAD "ZXCHESS"</b><br><span>The board comes off the tape with the program, as Part 3 intended</span>'}:context();$('#prompt').innerHTML=cx.html;
-  $('#run').textContent=!running?'Run':z.waiting?'Waiting…':'Pause';$('#run').title=running&&z.waiting?'The program is waiting for your move. Click to pause.':'';$('#pad').classList.toggle('want',!!z.waiting);
+  $('#run').textContent=gameOver?'Game over':!running?'Run':z.waiting?'Waiting…':'Pause';$('#run').title=running&&z.waiting?'The program is waiting for your move. Click to pause.':'';$('#pad').classList.toggle('want',!!z.waiting);
   document.querySelectorAll('#keys button').forEach(b=>{b.classList.toggle('hot',!!cx.keys&&cx.keys.includes(b.dataset.k));});
   if(z.waiting&&!wasWaiting)maybeRelist(true);wasWaiting=z.waiting;
   let hp=c.pc;if(hp<0x4000&&!z.done){const ret=z.w(c.sp);hp=(ret-(hp===0x10?1:3))&0xFFFF;}
@@ -750,7 +752,7 @@ function update(force){
 }
 // ---------- controls ----------
 const stop=()=>{running=false;$('#run').textContent='Run';};
-$('#run').onclick=()=>{if(z.done)z.seek(0);running=!running;$('#run').textContent=running?'Pause':'Run';};
+$('#run').onclick=()=>{if(gameOver)return;if(z.done)z.seek(0);running=!running;$('#run').textContent=running?'Pause':'Run';};
 $('#step').onclick=()=>{stop();z.advance();update();};
 $('#back').onclick=()=>{stop();z.seek(z.steps-1);update();};
 $('#reset').onclick=()=>{stop();build();running=true;$('#run').textContent='Pause';};
@@ -760,7 +762,8 @@ function press(c){const k=KC(c);if(k==null)return;z.press(k);mpShown=false;if(pa
 $('#keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)press(k);};
 document.querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>{tapMode=b.dataset.tap;document.querySelectorAll('[data-tap]').forEach(x=>x.setAttribute('aria-pressed',x===b));hideInspect();});
 // what is the 1983 code waiting for? read it from the return addresses on the Z80 stack
-function context(){if(part===1||z.done)return{html:z.done?'Program finished. Back in BASIC.':''};
+function context(){if(gameOver)return{html:gameOver==='mate'?'<b>Checkmate. You win!</b><br><span>The computer has no legal move. Press Reset to play again.</span>':'<b>Stalemate</b><br><span>No legal move for the computer, but no check. Press Reset to play again.</span>'};
+  if(part===1||z.done)return{html:z.done?'Program finished. Back in BASIC.':''};
   const C=CFG[part],R=C.ret,W=new Set();for(let a=z.cpu.sp;a<z.ramTop-1&&a<z.cpu.sp+48;a+=2)W.add(z.w(a));
   const mover=z.ram[C.mover()],side=mover===128?'Black':mover===0?'White':null;
   if(!z.waiting){if(part===3&&W.has(R.think))return{html:`<b>The computer is thinking…</b><br><span>${(z.steps-(thinkStart??z.steps)).toLocaleString()} Z80 instructions · each streak is a move it is weighing</span>`};
@@ -770,7 +773,7 @@ function context(){if(part===1||z.done)return{html:z.done?'Program finished. Bac
   const what=rk?'rank (1–8)':fl?'file (A–H)':'a key';
   const who=part===3?'Your move (Black)':side?side+' to move':'';
   const note=part===3&&lastThink&&ft==='From'?`<br><span>My last reply took ${lastThink.toLocaleString()} instructions: roughly 2–3 s of Z80 time, nearer 10 s in SLOW mode on a real ZX81 (estimate)</span>`:'';
-  return{html:`<b>${who}</b><br>${ft?ft+' square: ':''}type the ${what}${ft==='From'&&rk?'<br><span>or tap one of your pieces</span>':ft==='To'&&rk?'<br><span>or tap a highlighted square</span>':''}${note}`,
+  if(gameOver)return{html:''};return{html:`<b>${who}</b><br>${ft?ft+' square: ':''}type the ${what}${ft==='From'&&rk?'<br><span>or tap one of your pieces</span>':ft==='To'&&rk?'<br><span>or tap a highlighted square</span>':''}${note}`,
     keys:rk?['1','2','3','4','5','6','7','8']:fl?['A','B','C','D','E','F','G','H']:null,ft};}
 $('#speed').onchange=e=>speed=+e.target.value;
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
@@ -976,8 +979,8 @@ function inspect(y,x){if(y<0||y>23||x<0||x>31)return hideInspect();const rows=z.
 const ticks=[],ipsHist=new Array(90).fill(0);let lastNavSteps=0,lastNavT=performance.now(),tickFrame=0,ipsSm=0;
 function navTick(now){const d=z.steps-lastNavSteps,dt=Math.max(1,now-lastNavT);lastNavSteps=z.steps;lastNavT=now;
   const ips=d<0?0:d*1000/dt;ipsSm=ipsSm*0.85+ips*0.15;ipsHist.push(Math.max(0,ips));ipsHist.shift();
-  const led=$('#led'),st=loadT?'load':!running?'pause':z.done?'pause':z.waiting?'wait':'think';
-  if(led.dataset.s!==st){led.dataset.s=st;led.className='led '+st;$('#ledtxt').textContent={load:'LOADING',pause:z.done?'STOPPED':'PAUSED',wait:part===3?'YOUR MOVE':'WAITING',think:part===3&&!z.waiting?'THINKING':'RUNNING'}[st];}
+  const led=$('#led'),st=gameOver?'over':loadT?'load':!running?'pause':z.done?'pause':z.waiting?'wait':'think';
+  if(led.dataset.s!==st){led.dataset.s=st;led.className='led '+st;$('#ledtxt').textContent={over:gameOver==='mate'?'CHECKMATE':'STALEMATE',load:'LOADING',pause:z.done?'STOPPED':'PAUSED',wait:part===3?'YOUR MOVE':'WAITING',think:part===3&&!z.waiting?'THINKING':'RUNNING'}[st];}
   if(++tickFrame%3===0){const pc=z.cpu.pc;const t=pc<0x4000?(ROMNAME[pc]||'ROM').replace(' (stand-in)',''):disasm(a=>z.ram[a],pc,LAB).text;
     const key=pc+t;if(ticks[ticks.length-1]?.k!==key){ticks.push({k:key,pc,t});if(ticks.length>14)ticks.shift();
       $('#tick').innerHTML=ticks.map(x=>`<span><b>${x.pc}</b>${x.t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span>`).join('');}
@@ -1022,6 +1025,19 @@ function arcMove(from,to){if(RM.matches)return;const mid=from.clone().add(to).mu
   const g=new THREE.TubeGeometry(curve,n,0.07,8,false);
   const mesh=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(2.2,0.9,0.35),transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
   scene.add(mesh);arcs.push({mesh,t0:performance.now(),n});burst(to.x,0.3,to.z,24,true);}
+function whiteInCheck(){const rows=z.screen(),B=[];for(let r=0;r<8;r++){B.push([]);for(let c=0;c<8;c++){const ch=rows[BOARD.r0+r][BOARD.c0+c]??0;B[r].push(ch);}}
+  const L=ch=>ZXCH[ch&127]||' ',blk=ch=>(ch&128)&&'PRNBQK'.includes(L(ch)),at=(r,c)=>r>=0&&r<8&&c>=0&&c<8?B[r][c]:null;
+  let kr=-1,kc=-1;B.forEach((row,r)=>row.forEach((ch,c)=>{if(ch===48){kr=r;kc=c;}}));if(kr<0)return false;
+  for(const dc of[-1,1])if(at(kr+1,kc+dc)===181)return true;          // black pawns sit below and move up the screen
+  for(const[dr,dc]of[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]])if(at(kr+dr,kc+dc)===179)return true;
+  for(const[dr,dc]of[[1,1],[1,-1],[-1,1],[-1,-1],[1,0],[-1,0],[0,1],[0,-1]])if(at(kr+dr,kc+dc)===176)return true;
+  for(const[dr,dc,set]of[[1,0,'RQ'],[-1,0,'RQ'],[0,1,'RQ'],[0,-1,'RQ'],[1,1,'BQ'],[1,-1,'BQ'],[-1,1,'BQ'],[-1,-1,'BQ']]){
+    for(let k=1;k<8;k++){const ch=at(kr+dr*k,kc+dc*k);if(ch===null)break;if(ch===0||ch===128)continue;if(blk(ch)&&set.includes(L(ch)))return true;break;}}
+  return false;}
+function endGame(){const mate=whiteInCheck();gameOver=mate?'mate':'stale';running=false;
+  const el=$('#inspect');el.innerHTML=`<b>${mate?'Checkmate: you win!':'Stalemate: a draw'}</b><p>The computer has no legal move${mate?' and its king is in check':', but its king is not in check'}. Horne had no bytes left for a message, so on a real ZX81 the program simply loops forever at 17116 (<code>JR Z,17116</code>) and the screen stays as it is.</p><button id="again">Play again</button><button class="x" aria-label="Close" id="ix">×</button>`;
+  el.hidden=false;$('#ix').onclick=hideInspect;$('#again').onclick=()=>{hideInspect();$('#reset').click();};
+  if(!RM.matches){for(let i=0;i<8;i++)setTimeout(()=>burst((Math.random()-.5)*8-10,0.5,(Math.random()-.5)*8-3,40,true),i*180);}update();}
 let logo=null;
 function initLogo(){try{const cv=$('#logo3d');const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(66,44,false);
   r.toneMapping=THREE.ACESFilmicToneMapping;r.outputColorSpace=THREE.SRGBColorSpace;
@@ -1044,8 +1060,8 @@ function loop(now){try{loopBody(now);}catch(e){diag('3D error: '+e.message,true)
 let last=performance.now();
 function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=Math.max(last,now);
   if(running){const wasW=z.waiting;
-    if(part===3&&speed>=40&&!z.waiting){const t0=performance.now();let n=0;while(!z.done){if(!z.advance())break;if(z.cpu.pc===17046&&!mpShown){mpShown=true;allowSync=true;break;}if(z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);if((++n&1023)===0&&performance.now()-t0>12)break;}}
-    else{const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;if(part===3&&z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);}}
+    if(part===3&&speed>=40&&!z.waiting&&!gameOver){const t0=performance.now();let n=0;while(!z.done){if(!z.advance())break;if(atEnd()){endGame();break;}if(z.cpu.pc===17046&&!mpShown){mpShown=true;allowSync=true;break;}if(z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);if((++n&1023)===0&&performance.now()-t0>12)break;}}
+    else if(!gameOver){const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;if(atEnd()){endGame();break;}if(part===3&&z.cpu.pc===17151&&thinkStart!=null)thought(z.w(16391),z.cpu.de);}}
     if(part===3){if(thinkStart==null&&!z.waiting&&z.steps<z.tl.frontier+1)thinkStart=z.steps;if(z.waiting&&thinkStart!=null){lastThink=z.steps-thinkStart;thinkStart=null;}}if(z.done){running=false;$('#run').textContent='Run';}update();if(!z.waiting)maybeRelist();}
   document.body.classList.toggle('live',running);if(loadT)update();
   if(noGL){navTick(now);fallbackText();requestAnimationFrame(loop);return;}
