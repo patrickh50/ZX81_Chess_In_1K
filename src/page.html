@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>1982 Chess Lab</title>
+<meta name="description" content="David Horne's 1982 Chess in 1K for the Sinclair ZX81, running byte for byte on a Z80 emulator with a 3D board.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="1982 Chess Lab: Play chess in 1K RAM">
+<meta property="og:description" content="David Horne's 1982 ZX81 machine code, running byte for byte in the browser. Watch the engine weigh every move.">
+<meta property="og:url" content="https://patrickh50.github.io/ZX81_Chess_In_1K/">
+<meta property="og:image" content="https://patrickh50.github.io/ZX81_Chess_In_1K/social-preview.jpg">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="A 3D chessboard on a 1982 magazine page, with glowing arcs showing the moves the computer is considering">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://patrickh50.github.io/ZX81_Chess_In_1K/social-preview.jpg">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -607,7 +618,7 @@ function navTick(now){const d=z.steps-lastNavSteps,dt=Math.max(1,now-lastNavT);l
   if(logo)logo(now);}
 // ---------- spinning 3D ZX81 in the logo ----------
 // ---------- the engine's thoughts, made visible ----------
-let streaks,dots,arcs=[],thinkN=0;const NS=160;
+let streaks,dots,arcs=[],thinkN=0,ribbons=[];const NS=160;
 function addrCell(a){for(let r=23;r>=0;r--){const s=z.rowStart(r);if(a>=s)return[r,a-s];}return null;}
 function initThoughts(){const pos=new Float32Array(NS*6),col=new Float32Array(NS*6);const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -616,15 +627,21 @@ function initThoughts(){const pos=new Float32Array(NS*6),col=new Float32Array(NS
   dots=new THREE.InstancedMesh(dg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}),NS);
   dots.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(NS*3),3);dots.frustumCulled=false;scene.add(dots);
   const m=new THREE.Matrix4().makeScale(0,0,0);for(let i=0;i<NS;i++)dots.setMatrixAt(i,m);}
-function thought(from,to){if(!streaks||RM.matches)return;const a=addrCell(from),b=addrCell(to);if(!a||!b)return;thinkN++;
+const thoughtLog=[];function thought(from,to){thoughtLog.push([from,to]);if(thoughtLog.length>400)thoughtLog.shift();if(!streaks||RM.matches)return;const a=addrCell(from),b=addrCell(to);if(!a||!b)return;thinkN++;
   const S=streaks.userData,i=S.n;S.n=(S.n+1)%NS;S.life[i]=1;const P=streaks.geometry.attributes.position.array;
-  P.set([a[1]-15.5,0.35,a[0]-11.5,b[1]-15.5,0.35,b[0]-11.5],i*6);dots.userData[i]=b;}
+  P.set([a[1]-15.5,0.35,a[0]-11.5,b[1]-15.5,0.35,b[0]-11.5],i*6);dots.userData[i]=b;
+  const A=new THREE.Vector3(a[1]-15.5,0.25,a[0]-11.5),B=new THREE.Vector3(b[1]-15.5,0.25,b[0]-11.5),M=A.clone().add(B).multiplyScalar(0.5);M.y=0.7+A.distanceTo(B)*0.22;
+  const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A,M,B),20,0.035,5,false),new THREE.MeshBasicMaterial({color:new THREE.Color(0.55,0.85,1.6),transparent:true,opacity:0.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));
+  scene.add(mesh);ribbons.push({mesh,life:1});if(ribbons.length>60){const o=ribbons.shift();scene.remove(o.mesh);o.mesh.geometry.dispose();o.mesh.material.dispose();}}
 function tickThoughts(dt){if(!streaks)return;const S=streaks.userData,C=streaks.geometry.attributes.color.array,m=new THREE.Matrix4(),c=new THREE.Color();
   for(let i=0;i<NS;i++){const l=S.life[i];if(l<=0){C.fill(0,i*6,i*6+6);m.makeScale(0,0,0);dots.setMatrixAt(i,m);continue;}
     const k=l*l;C.set([0.4*k,0.9*k,1.6*k,1.6*k,0.7*k,0.25*k],i*6);
     const b=dots.userData[i];if(b){const s=0.5+0.6*(1-l);m.makeScale(s,1,s).setPosition(b[1]-15.5,0.06,b[0]-11.5);dots.setMatrixAt(i,m);c.setRGB(1.0*k,0.38*k,0.12*k);dots.setColorAt(i,c);}
     S.life[i]=Math.max(0,l-dt*1.6);}
   streaks.geometry.attributes.position.needsUpdate=true;streaks.geometry.attributes.color.needsUpdate=true;dots.instanceMatrix.needsUpdate=true;dots.instanceColor.needsUpdate=true;
+  for(let i=ribbons.length-1;i>=0;i--){const r=ribbons[i];r.life-=dt*1.2;r.mesh.material.opacity=Math.max(0,r.life)*0.9;
+    r.mesh.material.color.setRGB(0.55+0.9*(1-r.life),0.85-0.2*(1-r.life),1.6-1.2*(1-r.life));
+    if(r.life<=0){scene.remove(r.mesh);r.mesh.geometry.dispose();r.mesh.material.dispose();ribbons.splice(i,1);}}
   for(let i=arcs.length-1;i>=0;i--){const a=arcs[i],t=(performance.now()-a.t0)/1800;
     if(t>=1){scene.remove(a.mesh);a.mesh.geometry.dispose();arcs.splice(i,1);continue;}
     a.mesh.material.opacity=t<0.15?t/0.15:1-(t-0.15)/0.85;a.mesh.geometry.setDrawRange(0,Math.floor(a.n*Math.min(1,t*3))*6*8);}}
@@ -681,7 +698,7 @@ function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=
   tickThoughts(dt);navTick(now);ctl.update();
   let off=null;if(shake>0&&!RM.matches){off=new THREE.Vector3((Math.random()-.5),(Math.random()-.5),(Math.random()-.5)).multiplyScalar(shake*0.9);cam.position.add(off);shake=Math.max(0,shake-dt*1.4);}
   if(composer)composer.render();else ren.render(scene,cam);if(off)cam.position.sub(off);requestAnimationFrame(loop);}
-window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
+window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView,cam,ctl,VIEWS,thought,thoughtLog}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
 renderExps();build();
 running=true;$('#run').textContent='Pause';init3d();
 $('#fixes').innerHTML=FIX3.map(([a,v,n])=>`<li><code>${a}: ${v}</code> ${n}</li>`).join('');
