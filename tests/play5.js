@@ -1,0 +1,13 @@
+const {ZX81}=require('../src/emu.js');const {PART3,DISPLAY3,OPENINGS3}=require('../src/part3.js');
+const code=[];for(const[a,,b]of PART3)b.forEach((v,i)=>code.push([a+i,v]));
+const disp=DISPLAY3.slice();for(const[i,v]of OPENINGS3.king)disp[i]=v;
+const z=new ZX81();const df=z.loadTape3(code,disp);console.log('D_FILE',df,'(article implies 17202); marker cell 17207 =',z.ram[17207]);
+z.call(16959);z.initTimeline(1000);
+const kc=c=>c>='0'&&c<='9'?28+(+c):38+c.charCodeAt(0)-65;
+const run=(lim=5e7)=>{let n=0;const t=Date.now();while(!z.done&&n<lim){if(!z.advance())break;n++;}return [n,Date.now()-t];};
+const show=t=>{console.log('--',t,'| steps',z.steps,z.err||'');z.screenText().slice(4,15).forEach((r,i)=>console.log(String(i+4).padStart(2),r));};
+let r=run();show('start, waiting='+z.waiting+' ran '+r);
+const move=(m)=>{for(const c of m)z.press(kc(c));const r=run();show('after '+m+'  ('+r[0]+' instr in '+r[1]+' ms)');};
+move('7E5E');move('7D5D');
+move('8G6F');
+move('7D6D');

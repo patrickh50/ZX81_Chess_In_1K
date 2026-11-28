@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1K Chess Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a lab bench for a 1982 type-in: exact, playful, nothing hidden
+   IDEA: the ZX81 itself, black wedge case, black-on-white TV, one red key legend
+   PICTURE: the live display file as a 3D board with pieces, beside the whole 1K of RAM as blocks
+   COLOUR and TYPE: case black, TV paper white, Sinclair-ish red accent; Chakra Petch titles, Plex Mono for code
+   LAYOUT: stage first and largest, machine panel beside it, experiments below; stacks on phones */
+:root{color-scheme:dark;--bg:#121212;--case:#1b1b1c;--line:#2c2c2e;--ink:#ecebe6;--dim:#a3a29c;--red:#e3342b;--paper:#f1efe8;--code:#ff6b5e;--disp:#f1efe8;--vars:#3fc1b0;--stack:#b48cff;--sys:#6f8db8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Chakra Petch',sans-serif;line-height:1.05;margin:0;text-wrap:balance}h2{font-size:24px;margin-bottom:12px}
+.topbar{position:sticky;top:0;z-index:20;padding:0 16px;background:#0d0d0ecc;backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid #ffffff14}
+.topbar::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--red) 20%,#ff9a6b 50%,var(--red) 80%,transparent) 0 0/200% 100%;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:-200% 0}}
+.tb1{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:8px 0}
+.tb2{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;padding:0 0 8px}
+.ttl{font-size:20px;line-height:1;white-space:nowrap;margin:0}.ttl span{background:linear-gradient(90deg,#ff6b5e,#ffb08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.views{margin-left:auto}
+.ctl button,.ctl select{min-height:40px;padding:0 12px;font-size:15px}.ctl .primary{min-width:80px}
+.credit{margin:0;font-size:13px;color:var(--dim)}.credit a{color:var(--ink)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.brand svg{filter:drop-shadow(0 4px 10px #e3342b55);transition:transform .3s}.brand:hover svg{transform:rotate(-4deg) scale(1.06)}
+.bt{display:flex;align-items:baseline;gap:1px;font-family:'Chakra Petch',sans-serif;line-height:1}
+.bt b{font-size:24px;letter-spacing:.5px}.bt i{font-style:normal;font-size:24px;color:var(--red);font-weight:700;margin-left:5px}
+.bt small{margin-left:8px;font-size:12px;color:var(--dim);border:1px solid #3a3a3d;border-radius:20px;padding:3px 8px;align-self:center}
+.specs{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.specs li{font-size:12px;color:var(--dim);background:linear-gradient(#232326,#18181a);border:1px solid #333336;border-bottom-color:#111;border-radius:6px;padding:3px 8px;box-shadow:inset 0 1px 0 #ffffff12,0 2px 0 #000}
+.specs li b{color:var(--ink);font-weight:600}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:24px;max-width:860px}
+.stats div{background:linear-gradient(180deg,#1d1d20,#151517);border:1px solid #2e2e31;border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}
+.stats div::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--red),#ff9a6b)}
+.stats b{display:block;font:700 clamp(24px,3vw,34px)/1 'Chakra Petch',sans-serif;font-variant-numeric:tabular-nums}
+.stats span{font-size:13px;color:var(--dim)}
+@media(max-width:700px){.topbar{position:relative}.views{margin-left:0}.ttl{font-size:17px}.specs li:nth-child(n+3),.credit{display:none}.brand svg{width:40px}.ctl{width:100%}.ctl select{flex:1}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:0}
+#diag{display:none;position:absolute;right:12px;top:12px;max-width:min(420px,calc(100% - 24px));z-index:2;font:13px/1.4 'IBM Plex Mono',monospace;background:#0e0e0fdd;color:var(--dim);padding:8px 10px;border-radius:8px}#diag.bad{color:#fff;background:#8f1d17;top:12px}
+#inspect{position:absolute;right:12px;bottom:12px;z-index:3;width:min(360px,calc(100% - 24px));background:#141416ee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #3a3a3d;border-left:3px solid var(--red);border-radius:12px;padding:12px 40px 12px 14px;font-size:14px;line-height:1.45;box-shadow:0 18px 50px #000a}
+#inspect p{margin:6px 0 0;color:var(--dim)}#inspect b{font-family:'Chakra Petch',sans-serif;font-size:16px}#inspect button{margin-top:10px;min-height:40px;font-size:14px}
+#inspect .x{position:absolute;right:6px;top:6px;margin:0;min-height:32px;width:32px;padding:0;background:none;border:0;font-size:20px;color:var(--dim)}
+.hint{position:absolute;z-index:2;left:12px;top:12px;font-size:13px;color:var(--dim);background:#0e0e0fbb;padding:5px 10px;border-radius:20px;pointer-events:none}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#000a 100%)}
+
+body.live #run{box-shadow:0 0 22px #e3342b88}
+@keyframes pulse{70%{box-shadow:0 0 0 12px #e3342b00}100%{box-shadow:0 0 0 0 #e3342b00}}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+.exp{transition:transform .2s,border-color .2s,box-shadow .2s}.exp:hover{transform:translateY(-3px);border-color:#4a4a4e;box-shadow:0 12px 30px #0008}
+.exp.active{box-shadow:0 0 0 1px var(--red),0 10px 34px #e3342b33}
+@media(prefers-reduced-motion:reduce){.topbar::after{animation:none}.exp:hover{transform:none}}
+#stage{position:relative;height:clamp(520px,calc(100vh - 92px),980px);background:radial-gradient(ellipse at 40% 35%,#26262a,#0e0e0f 70%)}
+#stage canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+
+.legend{position:absolute;left:12px;bottom:12px;display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--dim);background:#0e0e0fcc;padding:6px 10px;border-radius:8px;max-width:calc(100% - 24px)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.side{background:var(--case);border-left:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;height:clamp(520px,calc(100vh - 92px),980px)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#262628;border:1px solid #3a3a3d;border-radius:8px;min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:#5a5a5e}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;min-width:96px}
+button.chip{min-height:38px;font-size:14px;padding:0 14px;background:linear-gradient(#2a2a2d,#19191b);border:1px solid #3c3c40;border-bottom-color:#0b0b0c;box-shadow:inset 0 1px 0 #ffffff18,0 3px 0 #000,0 6px 14px #0006;transition:transform .12s,box-shadow .12s}
+button.chip:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #ffffff18,0 1px 0 #000}
+button.chip[aria-pressed=true]{background:linear-gradient(#ff5a4e,#c9261e);color:#fff;border-color:#ff7a6e;border-bottom-color:#7a130e;text-shadow:0 1px 0 #0006}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.status{font:14px/1.5 'IBM Plex Mono',monospace;background:#111;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.status .now{color:var(--paper);font-size:16px;font-weight:600;margin-bottom:4px;min-height:24px}
+.regs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 10px;color:var(--dim)}
+.regs b{color:var(--ink);font-weight:600}
+.flags span{display:inline-block;width:22px;text-align:center;border-radius:4px;margin-right:2px;color:#555}.flags span.on{background:var(--red);color:#fff}
+.meter{height:8px;background:#2a2a2c;border-radius:4px;overflow:hidden;margin-top:6px}.meter div{height:100%;background:var(--vars)}
+#listing{flex:1;min-height:140px;overflow:auto;font:13px/1.55 'IBM Plex Mono',monospace;background:#111;border:1px solid var(--line);border-radius:10px;padding:6px 0}
+#listing .sec{color:var(--red);padding:6px 12px 2px;font-weight:600}
+#listing .ln{display:grid;grid-template-columns:48px 92px minmax(0,1fr) 34px;padding:0 12px;white-space:nowrap}
+#listing .ln span:nth-child(2){color:#7d7c77}
+#listing .ln.pc{background:var(--red);color:#fff}#listing.rom .ln.pc{background:#8a5a12}#listing .ln.pc span{color:#fff}
+.scrub label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);font-family:'IBM Plex Mono',monospace}
+.scrub input{width:100%;padding:0;min-height:32px;accent-color:var(--red);background:none;border:0}
+#listing .ln{position:relative}#listing .ln i{position:absolute;inset:0 auto 0 0;background:var(--red);opacity:.28;pointer-events:none}
+#listing .ln em{font-style:normal;color:#7d7c77;text-align:right}
+.tag{font-size:15px;color:var(--dim);margin:0}
+.lhead{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--dim);margin-bottom:-6px}.lhead .sw{display:inline-block;width:18px;height:8px;background:var(--red);opacity:.5;border-radius:2px;margin-right:6px}
+.pad{background:#111;border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;transition:border-color .3s,box-shadow .3s}
+.pad.want{border-color:#e3342b99;box-shadow:0 0 0 1px #e3342b55,0 0 24px #e3342b22}
+.prompt{font-size:14px;min-height:40px;line-height:1.4}.prompt b{font-family:'Chakra Petch',sans-serif;font-size:16px;margin-right:4px}.prompt span{color:var(--dim);font-size:13px}
+kbd{font:600 12px 'IBM Plex Mono',monospace;background:#2a2a2d;border:1px solid #444;border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.keys{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.keys button{min-height:38px;padding:0;font:600 15px 'IBM Plex Mono',monospace;background:linear-gradient(#2a2a2d,#19191b);border:1px solid #3c3c40;border-bottom-color:#0b0b0c;box-shadow:inset 0 1px 0 #ffffff14,0 2px 0 #000;opacity:.55;transition:opacity .2s,transform .08s}
+.keys button.hot{opacity:1;border-color:#5a5a5e}.keys button.down{transform:translateY(2px);background:var(--red)}
+.keys .wide{grid-column:span 4;font-size:13px;font-family:'IBM Plex Sans',sans-serif}
+.tapm{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}.chip.sm{min-height:30px;font-size:13px;padding:0 10px}
+#log{font:13px/1.5 'IBM Plex Mono',monospace;color:var(--dim);min-height:20px}
+.band{padding:clamp(24px,4vw,48px) max(4vw,16px);border-top:1px solid var(--line)}
+.exps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.exp{background:var(--case);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.exp h3{margin:0;font-size:17px}.exp p{margin:0;color:var(--dim);font-size:15px;flex:1}
+.exp.active{border-color:var(--red)}
+.exp code{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink)}
+.poke{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}.poke input{width:200px;font-family:'IBM Plex Mono',monospace}
+#patches{font:13px 'IBM Plex Mono',monospace;color:var(--dim)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:1240px}
+.shout{grid-column:1/-1;border:1px solid #3a2522;background:linear-gradient(90deg,#e3342b1c,transparent);border-radius:14px;padding:16px 18px}.shout p{margin:0;color:#c9c8c2}.shout b{color:var(--ink)}
+.credits dl{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:10px 24px;max-width:1100px;margin:0}.credits dt{font-weight:600}.credits dd{margin:0;color:var(--dim);font-size:15px}.credits pre{white-space:pre-wrap;font-size:12px;color:var(--dim);background:#111;padding:12px;border-radius:8px}.credits summary{cursor:pointer;color:var(--ink);margin-top:6px}
+@media(max-width:700px){.credits dl{grid-template-columns:minmax(0,1fr)}.credits dd{margin-bottom:8px}}
+.notes p,.notes li{color:var(--dim);font-size:15px}.notes ul{padding-left:18px;margin:0}.notes h3{margin:0 0 6px;font-size:17px}
+.fallback{position:absolute;inset:0;display:none;place-items:center;padding:20px}
+.fallback pre{font:15px/1.15 'IBM Plex Mono',monospace;background:var(--paper);color:#111;padding:14px;border-radius:6px}
+@media(max-width:600px){.hint{display:none}}
+@media(max-width:900px){.side{height:auto}main{grid-template-columns:minmax(0,1fr)}#stage{height:auto;aspect-ratio:1/1;max-height:720px}.side{border-left:0;border-top:1px solid var(--line);max-height:none}#listing{max-height:320px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Emulator controls">
+  <div class="tb1">
+    <a class="brand" href="#top" aria-label="1K Chess Lab">
+    <svg viewBox="0 0 64 40" width="52" height="33" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3e"/><stop offset="1" stop-color="#121214"/></linearGradient></defs>
+      <path d="M4 30 L10 8 H54 L60 30 Z" fill="url(#wg)" stroke="#4a4a4f"/><path d="M2 30 H62 V35 H2 Z" fill="#1a1a1c" stroke="#3a3a3e"/>
+      <g fill="#2b2b2f" stroke="#55555a" stroke-width=".6"><rect x="14" y="12" width="36" height="3.4" rx=".8"/><rect x="13" y="16.8" width="38" height="3.4" rx=".8"/><rect x="12" y="21.6" width="40" height="3.4" rx=".8"/></g>
+      <rect x="10.5" y="26.2" width="43" height="1.6" fill="#e3342b"/><text x="49" y="11" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="7" fill="#e3342b" text-anchor="end">1K</text></svg>
+      <span class="bt"><b>1K Chess</b><i>Lab</i></span>
+    </a>
+    <h1 class="ttl">Chess in 1K <span>play the computer</span></h1>
+    <div class="grp views" role="group" aria-label="Camera">
+      <button class="chip" data-view="desk" aria-pressed="true">Desk</button>
+      <button class="chip" data-view="board">Close-up</button>
+      <button class="chip" data-view="tv">Overhead</button>
+    </div>
+    <div class="grp ctl" role="group" aria-label="Run controls">
+      <button class="primary" id="run">Run</button>
+      <button id="back" title="Step backwards (B)" aria-label="Step back">◀</button>
+      <button id="step" title="Execute one instruction (S)" aria-label="Step forward">▶</button>
+      <button id="reset" title="Reload and restart at 16570 (R)">Reset</button>
+      <select id="speed" aria-label="Speed">
+        <option value="1">1 / frame</option>
+        <option value="6">6 / frame</option>
+        <option value="40" selected>40 / frame</option>
+        <option value="400">400 / frame</option>
+        <option value="100000">Instant</option>
+      </select>
+    </div>
+  </div>
+  <div class="tb2">
+    <ul class="specs" aria-label="Machine specification">
+      <li><b>Sinclair ZX81</b> 1981</li><li><b>Z80A</b> 3.25 MHz</li><li><b>1 KB</b> RAM</li><li><b>8 KB</b> ROM</li><li><b>32×24</b> text</li>
+    </ul>
+    <p class="credit">An HTML emulator for the Sinclair ZX81 · Chess in 1K © David Horne 1982–83 · <a href="#credits">Credits &amp; licences</a></p>
+  </div>
+</nav>
+<main id="top">
+  <section id="stage" aria-label="3D view of the ZX81 display">
+    <div id="diag" role="status"></div>
+    <div id="inspect" role="dialog" aria-label="Square details" hidden></div>
+    <div class="hint" id="hint">You are Black: tap a piece, then a square, or type rank and file</div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="fallback" id="fallback"><pre id="fbtext"></pre></div>
+  </section>
+  <aside class="side">
+    <div class="pad" id="pad">
+      <div class="prompt" id="prompt" aria-live="polite"></div>
+      <div class="keys" id="keys" role="group" aria-label="ZX81 keys">
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="A">A</button><button data-k="B">B</button><button data-k="C">C</button><button data-k="D">D</button><button data-k="E">E</button><button data-k="F">F</button><button data-k="G">G</button><button data-k="H">H</button><button data-k="W" class="wide">W  white first</button><button data-k="B" class="wide">B  black first</button>
+      </div>
+      <div class="tapm" role="group" aria-label="Tapping the board"><span>Tap board to</span><button class="chip sm" data-tap="play" aria-pressed="true">Play</button><button class="chip sm" data-tap="inspect" aria-pressed="false">Inspect</button></div>
+    </div>
+    <div class="scrub"><label for="scrub"><span>Timeline</span><span id="stepno">0 / 0</span></label><input type="range" id="scrub" min="0" max="1" value="0"></div>
+    <div class="status" aria-live="polite">
+      <div class="now" id="now">RAND USR 16570</div>
+      <div class="regs" id="regs"></div>
+      <div class="flags" id="flags" style="margin-top:6px"></div>
+      <div style="margin-top:8px;color:var(--dim)" id="mem"></div>
+      <div class="meter"><div id="memBar"></div></div>
+    </div>
+    <div id="log"></div>
+    <div class="lhead"><span>Listing · code © David Horne 1982</span><span><i class="sw"></i>red bar = how often each instruction ran</span></div>
+    <div id="listing" aria-label="Disassembly"></div>
+  </aside>
+</main>
+<section class="band" aria-labelledby="exh">
+  <h2 id="exh">Experiments</h2>
+  <div class="exps" id="exps"></div>
+  <div class="poke">
+    <label for="pokein" style="color:var(--dim)">POKE</label>
+    <input id="pokein" placeholder="16578,0" inputmode="numeric" autocomplete="off">
+    <button id="pokebtn">Apply and rerun</button>
+    <button id="pokeclr">Clear pokes</button>
+    <span id="patches"></span>
+  </div>
+</section>
+<section class="band notes">
+  <div class="shout"><h3>Hats off</h3><p>To the <b>Sinclair ZX81</b> (1981): a Z80A, 1 KB of RAM and an 8 KB ROM in a little black wedge, and to <b>David Horne</b>, who fitted chess into it. <b>1K Chess Lab</b> is an HTML emulator of that world. The CPU, memory map and display file are original JavaScript; no Sinclair ROM is used.</p></div>
+  <div><h3>What is real</h3><ul>
+    <li>A Z80 interpreter runs the exact Figure 7 bytes at their real addresses, starting from <code>RAND USR 16570</code>.</li>
+    <li>The 1K memory map is faithful: system variables, the 574-byte REM, a collapsed display file that grows as text is printed, and the stack just under 17408.</li>
+    <li>Watch the display file shove the variables area up (MAKE-ROOM) and the free bytes fall.</li></ul></div>
+  <div><h3>What is a stand-in</h3><ul>
+    <li>No Sinclair ROM image is used. <code>RST 16</code>, <code>PRINT AT</code> (2293) and <code>PR-STRING</code> (2923) are rewritten in JavaScript to the ROM's rules, including padding short lines.</li>
+    <li>No video timing, FAST/SLOW or T-state counting. The glyphs are a modern font, not the ROM's character set.</li></ul></div>
+  <div><h3>1981 vs 2026</h3><ul><li id="ratio"></li>
+    <li>The profiler shows where the time goes: the backcloth's <code>DJNZ</code> at 16581 runs 182 times, painting 182 grey cells one at a time.</li>
+    <li>Rewind works by storing a full memory snapshot every 100 instructions and replaying forward from the nearest one. Execution is deterministic, so the replay is exact.</li></ul></div>
+  <div><h3>Found in Part 3</h3><ul>
+    <li>Part 3 is a rewrite, not an add-on: 673 bytes from 16514 to 17186. The board is never drawn by code: it was built once on a bigger machine and saved to tape with the screen in place.</li>
+    <li>Horne fixed Part 2's slide-through quirk: MOVE now wraps ADDLIST in <code>PUSH AF</code>/<code>POP AF</code>. The pencilled "DEC" over "INC HL" in PAWN matches the misprint found in Part 2.</li>
+    <li>SCORE calls 0x0724, four instructions in the middle of the ROM's NEWLINE routine, to store piece, capture, To and From in one go, and uses the 64 it leaves in H as a baseline so scores never go negative.</li>
+    <li>The source was an OCR transcription with many 0s read as 8s. 18 bytes were corrected by deduction, then every one was confirmed against the page images.</li>
+    <li>The printed code map swaps two lines in CHGSQ (17133 and 17137). The number dump on page 101 has them in the right order, so vacated squares are repainted the right colour.</li></ul>
+    <details><summary>The 18 OCR corrections</summary><ul id="fixes"></ul></details></div>
+  <div><h3>Found by running Part 2</h3><ul>
+    <li>Every byte in Figure 7's listing matches Figures 3–6, and all 87 jumps and calls land on instructions.</li>
+    <li>At 17070 the listing says <code>INC HL</code>, but the byte is 43, <code>DEC HL</code>: the pawn tables are read backwards, which is how 16778–16780 (15, 16, 14) can share a byte with the DP2 routine.</li>
+    <li>As printed, rooks, bishops and queens keep sliding after reaching an enemy piece. The check at 17000 tests A after ADDLIST has overwritten it. Try the "Rook jumps a pawn" experiment, and watch the green markers.</li>
+    <li>The legal-move list lives in the ZX81's printer buffer (16444–16486), memory a 1K machine wasn't otherwise using.</li></ul></div>
+  <div><h3>Found by running Part 1</h3><ul>
+    <li>Byte 13 at 16660 is <code>DEC C</code>. The article's mnemonic says INC C, but the byte is right, which is why the letters read HGFEDCBA.</li>
+    <li>Parts 2 and 3 (Jan and Feb 1983) add move entry and the engine. They need keyboard ROM routines, so they come next.</li></ul></div>
+</section>
+<section class="band credits" id="credits" aria-labelledby="crh">
+  <h2 id="crh">Credits &amp; licences</h2>
+  <dl>
+    <dt>Chess in 1K machine code</dt>
+    <dd>© David Horne 1982–83. Published in <i>Your Computer</i>, December 1982 (part 1, the board, pp. 68–69) January 1983 (part 2, move logic, pp. 81 and 83) and February 1983 (part 3, the complete game, pp. 100–102). The code shown and run here is his work, reproduced for non-commercial study and commentary. They are not covered by this page's licence.</dd>
+    <dt>Part 3 transcription</dt>
+    <dd>Part 3 was rebuilt from Ian Collier's scan and OCR transcription of the February 1983 article (users.ox.ac.uk/~uzdm0006/scans/1kchess), cross-checked against the page images and repaired byte by byte.</dd>
+    <dt>Magazine</dt>
+    <dd><i>Your Computer</i> © IPC Business Press Ltd 1982–83. No magazine pages are reproduced here; the listings were transcribed and checked against them.</dd>
+    <dt>Trademarks</dt>
+    <dd>Sinclair and ZX81 are trademarks of their owner, now Sky. 1K Chess Lab is an independent hobby project, not affiliated with or endorsed by Sky, Sinclair Research or Amstrad. No Sinclair ROM code is included: the ROM routines used are original JavaScript stand-ins.</dd>
+    <dt>three.js</dt>
+    <dd>3D rendering by three.js r170, © 2010–2024 three.js authors, MIT License.
+      <details><summary>Full three.js licence</summary><pre>The MIT License
+
+Copyright © 2010-2024 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.</pre></details></dd>
+    <dt>1K Chess Lab</dt>
+    <dd>Emulator, ROM stand-ins, 3D scene and page © 2026 Patrick, released under the MIT License. That licence covers this original code only, not the items above.</dd>
+  </dl>
+</section>
+
+<script>
+/*EMU*/
+</script>
+<script type="module">
+{
+const $=s=>document.querySelector(s);
+const P1TRIM=FIG7.map(s=>s[0]===16665?[s[0],s[1],s[2].slice(0,16)]:s);
+const SECTS={1:FIG7,2:[...P1TRIM,...PART2].sort((a,b)=>a[0]-b[0]),3:PART3};
+const LABP={1:LABELS,2:{...LABELS,...LABELS2},3:LABELS3};let LAB=LABP[2];
+// where each part keeps things, read from its code
+const CFG={2:{list:16446,base:()=>z.w(SV.D_FILE)+34,fromPtr:16444,mover:()=>z.w(SV.D_FILE)+15,ret:{start:16684,from:16719,to:16740,rank:16909,file:16916}},
+           3:{list:16454,base:()=>17152,fromPtr:16391,mover:()=>17207,ret:{from:16973,to:16990,rank:16550,file:16556,think:17019}}};
+const bytesOf=secs=>{const o=[];for(const[a,,bs]of secs)bs.forEach((v,i)=>o.push([a+i,v]));return o;};
+const KC=c=>c>='0'&&c<='9'?28+(+c):(c>='A'&&c<='Z'?38+c.charCodeAt(0)-65:null);
+const FILL=i=>28+((i+1)%10);
+const EXPS=[
+ {id:'p3',t:'Play the computer',d:'The finished February 1983 game. The computer is White and has opened with the King\'s pawn; you are Black. Enter From then To, each as rank then file, by typing or tapping.',p:[],o:{part:3,opening:'king'}},
+ {id:'p3q',t:'Queen\'s pawn opening',d:'The same game set up with the article\'s other pair of POKEs (17242,128 and 17253,53), so the computer opens with the Queen\'s pawn.',p:[],o:{part:3,opening:'queen'}},
+ {id:'orig',t:'Part 2: two players',d:'December\'s board plus January\'s move logic, no computer opponent. Press W or B, then enter moves for both sides.',p:[],o:{part:2}},
+ {id:'p1',t:'Part 1 only',d:'Just the December 1982 board code, which draws the board and returns to BASIC.',p:[],o:{part1:true}},
+ {id:'jump',t:'Rook jumps a pawn',d:'A scripted game that shows a quirk in the code as printed: White\'s rook slides from 1A to 8A straight through Black\'s pawn on 7A.',p:[],o:{keys:'W 2A4A 7B5B 4A5B 7H6H 1A8A'}},
+ {id:'inc',t:'Part 1: use the printed mnemonic',d:'Make 16660 the INC C the article prints (byte 12). The letters run the wrong way, off the board.',p:[[16660,12]],o:{part1:true}},
+ {id:'kq',t:'Swap king and queen',d:'Exchange K and Q in the piece table at 16517–16518 and 16525–16526.',p:[[16517,54],[16518,48],[16525,182],[16526,176]]},
+ {id:'nosq',t:'Skip the squares',d:'NOP out <code>CALL 16540</code> at 16678. No checkerboard.',p:[[16678,0],[16679,0],[16680,0]]},
+ {id:'white',t:'White backcloth',d:'Backcloth char 8 → 0 at 16578. The squares routine now blacks out every other cell around the board too.',p:[[16578,0]]},
+ {id:'16k',t:'Part 1: 16K pack, RAMTOP not reset',d:'Full 33-byte display rows. DP2\'s offset of 34 assumes collapsed rows, so the squares land in the wrong place, the reason for POKE 16389,72.',p:[],o:{ram:32768,expanded:true,part1:true}},
+ {id:'oom',t:'Part 1: longer REM, out of memory',d:'Pad the REM to 760 bytes. The display file can\'t grow, and you get report 4, the 1K wall.',p:[],o:{rem:760,part1:true}},
+];
+let loadT=null;const LOADMS=3200;let exp=EXPS[0],pokes=[],z,running=false,speed=40,prevScreen=null,wIdx=0,part=3,tapMode='play',wasWaiting=false,BOARD={r0:5,r1:12,c0:2,c1:9},thinkStart=null,lastThink=null;
+const SECT=[];
+function build(){
+  const o=exp.o||{};z=new ZX81(o.ram||17408);
+  part=o.part||(o.part1?1:2);LAB=LABP[part];BOARD=part===3?{r0:5,r1:12,c0:2,c1:9}:{r0:4,r1:11,c0:2,c1:9};
+  if(part===3){const d=DISPLAY3.slice();for(const[i,v]of OPENINGS3[o.opening||'king'])d[i]=v;
+    z.loadTape3(bytesOf(PART3),d);for(const[a,v]of[...exp.p,...pokes])z.ram[a]=v;z.call(16959);z.initTimeline(1000);}
+  else{z.load([...bytesOf(SECTS[part]),...exp.p,...pokes],o.rem||574,FILL,!!o.expanded);z.call(16570);z.initTimeline();}
+  prevScreen=null;flashes.fill(0);wIdx=0;thinkStart=null;lastThink=null;
+  loadT=(part===3&&!matchMedia('(prefers-reduced-motion:reduce)').matches)?performance.now():null;
+  if(loadT){prevScreen=Array.from({length:24},()=>[]);for(const p of pieces.values())scene&&scene.remove(p);pieces.clear();}
+  $('.ttl span').textContent=part===3?'play the computer':part===2?'part 2: two players':'part 1: the board';
+  document.querySelectorAll('#keys .wide').forEach(b=>b.hidden=part!==2);
+  if(o.keys)for(const c of o.keys.replace(/\s/g,''))z.press(KC(c));
+  renderListing();update(true);
+}
+// ---------- listing ----------
+function renderListing(){
+  const rd=a=>z.ram[a];let h='';SECT.length=0;const P=z.tl.prof;const mx=Math.log(1+Math.max(1,...P.values()));
+  const heat=a=>{const n=P.get(a)||0;return n?`<i style="width:${(Math.log(1+n)/mx*100).toFixed(0)}%"></i>`:'';},cnt=a=>{const n=P.get(a);return `<em title="times executed">${n?'×'+n:''}</em>`;};
+  for(const[a,n,b,k]of SECTS[part]){h+=`<div class="sec">${a}  ${n}</div>`;
+    if(k){for(let i=0;i<b.length;i+=8){h+=`<div class="ln" data-a="${a+i}"><span>${a+i}</span><span></span><span>DB ${[...Array(Math.min(8,b.length-i))].map((_,j)=>rd(a+i+j)).join(' ')}</span><em></em></div>`;}continue;}
+    let p=a;while(p<a+b.length){const d=disasm(rd,p,LAB);h+=`<div class="ln" data-a="${p}">${heat(p)}<span>${p}</span><span>${d.bytes.join(' ')}</span><span>${d.text}</span>${cnt(p)}</div>`;SECT.push(p);p+=d.len;}}
+  $('#listing').innerHTML=h;
+}
+let lastPC=-1;
+function highlight(pc){if(pc===lastPC)return;const old=$('#listing .ln.pc');if(old)old.classList.remove('pc');
+  const el=$(`#listing .ln[data-a="${pc}"]`);if(el){el.classList.add('pc');const L=$('#listing');const t=el.offsetTop-L.offsetTop;if(t<L.scrollTop+20||t>L.scrollTop+L.clientHeight-40)L.scrollTop=t-L.clientHeight/3;}lastPC=pc;}
+let listT=0;function maybeRelist(force){const t=performance.now();if(force||t-listT>1500){listT=t;const L=$('#listing'),st=L.scrollTop;renderListing();L.scrollTop=st;lastPC=-1;}}
+const ROMNAME={0x0724:'ROM 0724 tail: store B,C,E,D (stand-in)',0x10:'RST 16 → PRINT-A (stand-in)',0x08F5:'PRINT AT (stand-in)',0x0B6B:'PR-STRING (stand-in)',0x02BB:'KEYBOARD (stand-in)',0x07BD:'DECODE (stand-in)',0:'return to BASIC'};
+function update(force){
+  const c=z.cpu,h=v=>String(v);
+  $('#now').textContent=z.done?(z.err?'Report '+z.err:'0/0  OK, back in BASIC'):(c.pc<0x4000?`${c.pc}  ${ROMNAME[c.pc]||'ROM'}`:z.waiting?`${c.pc}  KEYBOARD: waiting for you`:`${c.pc}  ${disasm(a=>z.ram[a],c.pc,LAB).text}`);
+  const R=[['A',c.a],['BC',c.bc],['DE',c.de],['HL',c.hl],['IX',c.ix],['IY',c.iy],['SP',c.sp],['PC',c.pc]];
+  $('#regs').innerHTML=R.map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('');
+  $('#flags').innerHTML='SZ-H-PNC'.split('').map((f,i)=>f==='-'?'':`<span class="${c.f&(128>>i)?'on':''}">${f}</span>`).join('');
+  const end=z.w(SV.STKEND),free=Math.max(0,c.sp-end);
+  $('#mem').textContent=`D_FILE ${z.w(SV.D_FILE)} · STKEND ${end} · free ${free} bytes · ${z.steps} steps`;
+  $('#memBar').style.width=Math.min(100,free/2.5)+'%';
+  $('#log').textContent=z.log.slice(-2).join(' · ');
+  $('#stepno').textContent=`${z.steps.toLocaleString()} / ${z.tl.frontier.toLocaleString()}`;$('#scrub').max=z.tl.frontier;$('#scrub').value=z.steps;
+  const cx=loadT?{html:'<b>LOAD "ZXCHESS"</b><br><span>The board comes off the tape with the program, as Part 3 intended</span>'}:context();$('#prompt').innerHTML=cx.html;
+  $('#run').textContent=!running?'Run':z.waiting?'Waiting…':'Pause';$('#run').title=running&&z.waiting?'The program is waiting for your move. Click to pause.':'';$('#pad').classList.toggle('want',!!z.waiting);
+  document.querySelectorAll('#keys button').forEach(b=>{b.classList.toggle('hot',!!cx.keys&&cx.keys.includes(b.dataset.k));});
+  if(z.waiting&&!wasWaiting)maybeRelist(true);wasWaiting=z.waiting;
+  let hp=c.pc;if(hp<0x4000&&!z.done){const ret=z.w(c.sp);hp=(ret-(hp===0x10?1:3))&0xFFFF;}
+  highlight(hp);$('#listing').classList.toggle('rom',c.pc<0x4000);
+}
+// ---------- controls ----------
+const stop=()=>{running=false;$('#run').textContent='Run';};
+$('#run').onclick=()=>{if(z.done)z.seek(0);running=!running;$('#run').textContent=running?'Pause':'Run';};
+$('#step').onclick=()=>{stop();z.advance();update();};
+$('#back').onclick=()=>{stop();z.seek(z.steps-1);update();};
+$('#reset').onclick=()=>{stop();build();running=true;$('#run').textContent='Pause';};
+$('#scrub').oninput=e=>{stop();z.seek(+e.target.value);update();};
+function press(c){const k=KC(c);if(k==null)return;z.press(k);if(part===3)thinkStart=z.steps;if(!running){running=true;$('#run').textContent='Pause';}
+  const b=document.querySelector(`#keys button[data-k="${c}"]`);if(b){b.classList.add('down');setTimeout(()=>b.classList.remove('down'),160);}hideInspect();}
+$('#keys').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)press(k);};
+document.querySelectorAll('[data-tap]').forEach(b=>b.onclick=()=>{tapMode=b.dataset.tap;document.querySelectorAll('[data-tap]').forEach(x=>x.setAttribute('aria-pressed',x===b));hideInspect();});
+// what is the 1983 code waiting for? read it from the return addresses on the Z80 stack
+function context(){if(part===1||z.done)return{html:z.done?'Program finished. Back in BASIC.':''};
+  const C=CFG[part],R=C.ret,W=new Set();for(let a=z.cpu.sp;a<z.ramTop-1&&a<z.cpu.sp+48;a+=2)W.add(z.w(a));
+  const mover=z.ram[C.mover()],side=mover===128?'Black':mover===0?'White':null;
+  if(!z.waiting){if(part===3&&W.has(R.think))return{html:`<b>The computer is thinking…</b><br><span>${(z.steps-(thinkStart??z.steps)).toLocaleString()} Z80 instructions so far</span>`};
+    return{html:'<b>Working…</b> the 1983 code is checking the move'};}
+  if(R.start&&W.has(R.start))return{html:'<b>Who moves first?</b> Press <kbd>W</kbd> or <kbd>B</kbd>',keys:['W','B']};
+  const ft=W.has(R.from)?'From':W.has(R.to)?'To':'',rk=W.has(R.rank),fl=W.has(R.file);
+  const what=rk?'rank (1–8)':fl?'file (A–H)':'a key';
+  const who=part===3?'Your move (Black)':side?side+' to move':'';
+  const note=part===3&&lastThink&&ft==='From'?`<br><span>My last reply took ${lastThink.toLocaleString()} instructions: roughly 2–3 s of Z80 time, nearer 10 s in SLOW mode on a real ZX81 (estimate)</span>`:'';
+  return{html:`<b>${who}</b><br>${ft?ft+' square: ':''}type the ${what}${ft==='From'&&rk?'<br><span>or tap one of your pieces</span>':ft==='To'&&rk?'<br><span>or tap a highlighted square</span>':''}${note}`,
+    keys:rk?['1','2','3','4','5','6','7','8']:fl?['A','B','C','D','E','F','G','H']:null,ft};}
+$('#speed').onchange=e=>speed=+e.target.value;
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key==='ArrowRight'){e.preventDefault();$('#step').click();return;}if(e.key==='ArrowLeft'){e.preventDefault();$('#back').click();return;}
+  if(e.key===' '){e.preventDefault();$('#run').click();return;}
+  const c=e.key.length===1?e.key.toUpperCase():'';if(/[0-9A-Z]/.test(c)&&part>=2){e.preventDefault();press(c);}});
+function renderExps(){$('#exps').innerHTML=EXPS.map(x=>`<div class="exp ${x===exp?'active':''}"><h3>${x.t}</h3><p>${x.d}</p><div><button data-x="${x.id}">${x===exp?'Rerun':'Try it'}</button></div></div>`).join('');}
+$('#exps').onclick=e=>{const id=e.target.dataset?.x;if(!id)return;exp=EXPS.find(x=>x.id===id);renderExps();build();
+running=true;$('#run').textContent='Pause';$('#stage').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});};
+function showPokes(){$('#patches').textContent=pokes.length?pokes.map(p=>p.join(',')).join('  '):'';}
+$('#pokebtn').onclick=()=>{const m=$('#pokein').value.match(/^\s*(\d+)\s*,\s*(\d+)\s*$/);if(!m){$('#log').textContent='POKE needs address,value e.g. 16578,0';return;}
+  const a=+m[1],v=+m[2];if(a<16384||a>32767||v>255){$('#log').textContent='Address 16384–32767, value 0–255';return;}
+  pokes=pokes.filter(p=>p[0]!==a);pokes.push([a,v]);showPokes();build();running=true;$('#run').textContent='Pause';};
+$('#pokein').onkeydown=e=>{if(e.key==='Enter')$('#pokebtn').click();};
+$('#pokeclr').onclick=()=>{pokes=[];showPokes();build();};
+// ---------- 3D ----------
+const flashes=new Float32Array(32*24);
+let THREE,scene,cam,ren,ctl,tvTex,tvCtx,ramMesh,glowMesh,composer,bloom,tvMesh,slabMesh,redMesh,sweep,sparks,raycast,pieces=new Map(),pieceGeo={},mats={},ramFlash=new Float32Array(1024),tw=null;
+const SC=32;// px per cell on screen texture
+// Tournament palette: only the 64 playing squares are recoloured. Square colour comes from the square's position,
+// so it is right even under a piece; the 1983 code's bytes are untouched.
+const SQ_LIGHT='#cdbb86',SQ_DARK='#3f6b34';
+function cellChar(ctx,x,y,ch){const inv=ch&128,b=ch&127,s=SC,r=y/SC,c=x/SC;
+  if(r>=BOARD.r0&&r<=BOARD.r1&&c>=BOARD.c0&&c<=BOARD.c1&&(ch===0||ch===128||'PRNBQK'.includes(ZXCH[b]||'-'))){
+    ctx.fillStyle=((r-BOARD.r0)+(c-BOARD.c0))%2===0?SQ_LIGHT:SQ_DARK;ctx.fillRect(x,y,s,s);
+    ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(x,y+s-1,s,1);ctx.fillRect(x+s-1,y,1,s);return;}
+  ctx.fillStyle=inv?'#111':'#f1efe8';ctx.fillRect(x,y,s,s);
+  const ink=inv?'#f1efe8':'#111';ctx.fillStyle=ink;
+  if(b>=1&&b<=7){const q=[0,1,2,3,4,5,6,7][b];const Q=[[],[0],[1],[0,1],[2],[0,2],[1,2],[0,1,2]][q];for(const k of Q)ctx.fillRect(x+(k&1)*s/2,y+(k>>1)*s/2,s/2,s/2);return;}
+  if(b>=8&&b<=10){const top=b!==9,bot=b!==10;const p=s/8;for(let i=0;i<8;i++)for(let j=0;j<8;j++){if((i+j)&1)continue;if((j<4&&!top)||(j>=4&&!bot))continue;ctx.fillRect(x+i*p,y+j*p,p,p);}return;}
+  if(b===0)return;const t=b<64?ZXCH[b]:'?';ctx.font=`600 ${s*0.78}px 'IBM Plex Mono',monospace`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x+s/2,y+s/2+1);}
+function drawTV(rows){tvCtx.fillStyle='#f1efe8';tvCtx.fillRect(0,0,32*SC,24*SC);rows.forEach((r,y)=>r.forEach((ch,x)=>{if(x<32)cellChar(tvCtx,x*SC,y*SC,ch);}));tvTex.needsUpdate=true;}
+function fallbackText(){$('#fbtext').textContent=z.screenText().slice(0,16).join('\n');}
+function regionColor(a,out){const end=z.w(SV.STKEND),df=z.w(SV.D_FILE),vars=z.w(SV.VARS);
+  const c=a<16509?'sys':a<df?'code':a<vars?'disp':a<end?'vars':a>=z.cpu.sp?'stack':'free';return c;}
+async function init3d(){
+  try{diag('Loading 3D engine…');THREE=await import('./vendor/three-bundle.js');const {OrbitControls}=THREE;
+    const probe=document.createElement('canvas');if(!(probe.getContext('webgl2')||probe.getContext('webgl')))throw new Error('WebGL is not available in this viewer');
+    const st=$('#stage');ren=new THREE.WebGLRenderer({antialias:true});ren.setPixelRatio(Math.min(2,devicePixelRatio));ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+    ren.outputColorSpace=THREE.SRGBColorSpace;st.prepend(ren.domElement);
+    ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();diag('The graphics card dropped the 3D view. It should come back in a moment; if not, close and reopen the page.',true);});
+    ren.domElement.addEventListener('webglcontextrestored',()=>{diag('');prevScreen=null;});
+    scene=new THREE.Scene();cam=new THREE.PerspectiveCamera(34,1,0.1,600);scene.background=new THREE.Color(0x0e0e0f);scene.fog=new THREE.Fog(0x0e0e0f,180,360);
+    ctl=new OrbitControls(cam,ren.domElement);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI*0.47;ctl.minDistance=6;ctl.maxDistance=240;
+    const {RoomEnvironment}=THREE;
+    ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;
+    scene.environment=new THREE.PMREMGenerator(ren).fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.4;
+    scene.add(new THREE.HemisphereLight(0xffffff,0x303034,0.45));
+    const sun=new THREE.DirectionalLight(0xfff3e0,2.9);sun.position.set(-26,20,16);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+    Object.assign(sun.shadow.camera,{left:-40,right:40,top:30,bottom:-30,near:1,far:120});sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.03;scene.add(sun);
+    // desk: plain dark wood-grain surface (no magazine scan in the public build)
+    {const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#2b2420';x.fillRect(0,0,512,512);
+     for(let k=0;k<90;k++){x.strokeStyle=`rgba(${55+Math.random()*20|0},${42+Math.random()*14|0},${34+Math.random()*10|0},${0.12+Math.random()*0.15})`;x.lineWidth=1+Math.random()*3;
+       const y=Math.random()*512;x.beginPath();x.moveTo(0,y);for(let t=0;t<=512;t+=32)x.lineTo(t,y+Math.sin(t/60+k)*4);x.stroke();}
+     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);
+     const desk=new THREE.Mesh(new THREE.PlaneGeometry(120,90),new THREE.MeshStandardMaterial({map:t,roughness:0.75}));desk.rotation.x=-Math.PI/2;desk.position.set(-3.5,-1.26,-3.6);desk.receiveShadow=true;scene.add(desk);}
+    // case slab + TV paper
+    slabMesh=new THREE.Mesh(new THREE.BoxGeometry(1,1.2,1),new THREE.MeshStandardMaterial({color:0x1d1d1f,roughness:0.55}));slabMesh.position.y=-0.62;slabMesh.receiveShadow=true;slabMesh.castShadow=true;scene.add(slabMesh);
+    redMesh=new THREE.Mesh(new THREE.BoxGeometry(1,0.18,0.45),new THREE.MeshBasicMaterial({color:new THREE.Color(0.95,0.2,0.16),toneMapped:false}));redMesh.position.y=-0.25;scene.add(redMesh);
+    const cv=document.createElement('canvas');cv.width=32*SC;cv.height=24*SC;tvCtx=cv.getContext('2d');
+    tvTex=new THREE.CanvasTexture(cv);tvTex.colorSpace=THREE.SRGBColorSpace;tvTex.anisotropy=ren.capabilities.getMaxAnisotropy();
+    tvMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:tvTex,roughness:0.9,envMapIntensity:0.3}));tvMesh.rotation.x=-Math.PI/2;tvMesh.receiveShadow=true;scene.add(tvMesh);
+    // legal-move markers
+    {const g=new THREE.RingGeometry(0.56,0.68,40);g.rotateX(-Math.PI/2);
+     marks=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:new THREE.Color(1.0,0.35,0.22),transparent:true,opacity:0.95,depthWrite:false,toneMapped:false}),40);marks.count=0;marks.frustumCulled=false;scene.add(marks);
+     const fg=new THREE.RingGeometry(0.6,0.7,4,1,Math.PI/4);fg.rotateX(-Math.PI/2);
+     fromMark=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:new THREE.Color(1,0.85,0.3),transparent:true,opacity:0.95,depthWrite:false,toneMapped:false}));fromMark.visible=false;scene.add(fromMark);}
+    // sparks
+    {const N=600,pos=new Float32Array(N*3),colr=new Float32Array(N*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(colr,3));
+     const sc=document.createElement('canvas');sc.width=sc.height=64;const x=sc.getContext('2d');const rg=x.createRadialGradient(32,32,0,32,32,32);rg.addColorStop(0,'#fff');rg.addColorStop(0.25,'rgba(255,200,170,.9)');rg.addColorStop(1,'rgba(255,80,40,0)');x.fillStyle=rg;x.fillRect(0,0,64,64);
+     sparks=new THREE.Points(g,new THREE.PointsMaterial({size:0.5,map:new THREE.CanvasTexture(sc),vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false}));sparks.frustumCulled=false;
+     sparks.userData={N,vel:new Float32Array(N*3),life:new Float32Array(N),next:0};pos.fill(-999);scene.add(sparks);}
+    // write-glow per cell
+    glowMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,0.35,0.25),transparent:true,opacity:0.6,depthWrite:false,toneMapped:false,blending:THREE.AdditiveBlending}),768);
+    const m4=new THREE.Matrix4();for(let i=0;i<768;i++){m4.makeRotationX(-Math.PI/2).setPosition((i%32)-15.5,0.02,Math.floor(i/32)-11.5);glowMesh.setMatrixAt(i,m4.clone().scale(new THREE.Vector3(0,0,0)));}scene.add(glowMesh);
+    // pieces: Staunton-style lathe profiles, smoothed with Catmull-Rom
+    const V2=THREE.Vector2;
+    const arc=(cy,r,a0,a1,n=10)=>[...Array(n+1)].map((_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[Math.cos(a)*r,cy+Math.sin(a)*r];});
+    const lathe=pts=>{const c=new THREE.SplineCurve(pts.map(([x,y])=>new V2(x,y)));const g=new THREE.LatheGeometry(c.getPoints(pts.length*6).map(p=>new V2(Math.max(0,p.x),p.y)),40);g.computeVertexNormals();return g;};
+    const pbase=[[0,0],[0.42,0],[0.43,0.04],[0.41,0.09],[0.35,0.12],[0.36,0.16],[0.29,0.2]];
+    pieceGeo.P=[lathe([...pbase,[0.2,0.28],[0.14,0.46],[0.21,0.5],[0.21,0.54],[0.13,0.57],...arc(0.71,0.155,-62,90,8)])];
+    const rook=lathe([...pbase,[0.25,0.3],[0.21,0.66],[0.28,0.71],[0.31,0.76],[0.31,0.9],[0.24,0.9],[0.24,0.86],[0,0.86]]);
+    const merl=[];for(let k=0;k<6;k++){const g=new THREE.BoxGeometry(0.13,0.13,0.1);g.translate(0,0.95,0.255);g.rotateY(k*Math.PI/3);merl.push(g);}
+    pieceGeo.R=[rook,...merl];
+    pieceGeo.B=[lathe([...pbase,[0.19,0.3],[0.12,0.62],[0.23,0.66],[0.23,0.7],[0.12,0.73],[0.16,0.8],[0.18,0.9],[0.15,1.0],[0.09,1.07],[0.04,1.1],...arc(1.15,0.055,-60,90,6)])];
+    const crown=[];for(let k=0;k<8;k++){const g=new THREE.SphereGeometry(0.045,12,8);g.translate(Math.cos(k*Math.PI/4)*0.25,1.2,Math.sin(k*Math.PI/4)*0.25);crown.push(g);}
+    pieceGeo.Q=[lathe([...pbase,[0.21,0.3],[0.13,0.84],[0.25,0.89],[0.25,0.93],[0.14,0.96],[0.17,1.02],[0.27,1.16],[0.2,1.18],[0.1,1.2],...arc(1.27,0.075,-70,90,6)]),...crown];
+    const kv=new THREE.BoxGeometry(0.075,0.26,0.075);kv.translate(0,1.5,0);const kh=new THREE.BoxGeometry(0.22,0.075,0.075);kh.translate(0,1.52,0);
+    pieceGeo.K=[lathe([...pbase,[0.22,0.3],[0.14,0.94],[0.26,0.99],[0.26,1.03],[0.15,1.06],[0.18,1.12],[0.27,1.28],[0.12,1.32],[0.07,1.34],[0,1.37]]),kv,kh];
+    const nb=lathe([...pbase,[0.27,0.27],[0.27,0.32],[0,0.34]]);
+    const hs=new THREE.Shape();hs.moveTo(-0.22,0);hs.lineTo(0.22,0);hs.bezierCurveTo(0.26,0.25,0.18,0.35,0.3,0.55);hs.bezierCurveTo(0.34,0.66,0.3,0.7,0.24,0.72);
+    hs.lineTo(0.06,0.82);hs.lineTo(0.0,0.98);hs.lineTo(-0.06,0.86);hs.bezierCurveTo(-0.2,0.8,-0.3,0.66,-0.38,0.52);hs.bezierCurveTo(-0.4,0.44,-0.34,0.4,-0.26,0.43);hs.bezierCurveTo(-0.16,0.46,-0.1,0.4,-0.14,0.3);hs.lineTo(-0.22,0);
+    const head=new THREE.ExtrudeGeometry(hs,{depth:0.26,bevelEnabled:true,bevelSize:0.05,bevelThickness:0.06,bevelSegments:4,curveSegments:12});head.translate(0,0,-0.13);head.rotateY(Math.PI/2);head.translate(0,0.3,0);
+    pieceGeo.N=[nb,head];
+    mats.w=new THREE.MeshPhysicalMaterial({color:0xf6eedb,roughness:0.3,clearcoat:0.6,clearcoatRoughness:0.2,sheen:0.4,sheenColor:new THREE.Color(0xfff4dc)});mats.b=new THREE.MeshPhysicalMaterial({color:0x1c1510,roughness:0.28,clearcoat:1,clearcoatRoughness:0.12});
+    composer=null;
+    raycast=new THREE.Raycaster();let pd=null;
+    ren.domElement.addEventListener('pointerdown',e=>{pd=[e.clientX,e.clientY];});
+    ren.domElement.addEventListener('pointerup',e=>{if(!pd||Math.hypot(e.clientX-pd[0],e.clientY-pd[1])>8)return;pd=null;const r=ren.domElement.getBoundingClientRect();
+      raycast.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),cam);
+      $('#hint').hidden=true;const hit=raycast.intersectObjects([tvMesh,...pieces.values()],true)[0];if(!hit){hideInspect();return;}
+      const x=Math.floor(hit.point.x+16),y=Math.floor(hit.point.z+12);
+      if(tapMode==='play'&&part>=2&&y>=BOARD.r0&&y<=BOARD.r1&&x>=BOARD.c0&&x<=BOARD.c1){press(String(y-BOARD.r0+1));press(String.fromCharCode(65+9-x));return;}
+      inspect(y,x);});
+    const ro=new ResizeObserver(()=>{const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();if(!tw&&!introDone)return;if(!tw)setView(curView,true);});ro.observe(st);
+    document.fonts.load("600 24px 'IBM Plex Mono'").then(()=>{prevScreen=null;});
+    $('.views').onclick=e=>{const v=e.target.dataset?.view;if(v)setView(v);};
+    applyBox(true);diag('');const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+    {const W=st.clientWidth,H=st.clientHeight;ren.setSize(W,H,false);if(composer)composer.setSize(W,H);cam.aspect=W/H;cam.updateProjectionMatrix();}
+    if(rm){setView('desk',true);introDone=true;}else{setView('high',true);setTimeout(()=>{setView('desk',false,2800);introDone=true;},400);}
+    requestAnimationFrame(loop);
+  }catch(err){console.error(err);diag('3D could not start: '+(err&&err.message||err)+'. Showing the plain ZX81 screen instead.',true);$('#fallback').style.display='grid';$('.views').style.display='none';noGL=true;requestAnimationFrame(loop);}
+}
+let noGL=false,curView='desk';
+function diag(m,bad){const d=$('#diag');d.textContent=m;d.style.display=m?'block':'none';d.classList.toggle('bad',!!bad);}
+addEventListener('error',e=>diag('Error: '+e.message,true));addEventListener('unhandledrejection',e=>diag('Error: '+(e.reason&&e.reason.message||e.reason),true));
+let introDone=false;
+const VIEWS={board:null,tv:{t:[-9,0,-4],dir:[0,1,0.02],span:19},desk:{t:[-4,0,-2.6],dir:[0,1,0.62],span:30.5},high:{t:[-3.5,0,-3.6],dir:[0,1,0.15],span:90}};
+// screen crop box: the part of the display the program has used (cells), eased toward its target
+const box={c0:0,r0:1,w:14,h:15},boxT={...box};
+function targetBox(){const rows=z.screen();let r0=99,r1=-1,c1=-1;rows.forEach((r,y)=>{if(r.length){r0=Math.min(r0,y);r1=y;c1=Math.max(c1,r.length-1);}});
+  if(r1<0)return part===3?{c0:0,r0:4,w:10,h:11}:{c0:0,r0:1,w:14,h:15};
+  if(part===3)return{c0:0,r0,w:Math.max(10,c1+1),h:Math.max(11,r1-r0+1)};
+  const top=Math.max(0,r0-1);return{c0:0,r0:top,w:Math.max(14,c1+1),h:Math.max(15,r1-top+2)};}
+function applyBox(snap){const T=targetBox();Object.assign(boxT,T);if(snap)Object.assign(box,T);
+  const k=snap?1:0.12;for(const q of['c0','r0','w','h'])box[q]+=(boxT[q]-box[q])*k;
+  const cx=box.c0+box.w/2-16,cz=box.r0+box.h/2-12;
+  tvMesh.scale.set(box.w,box.h,1);tvMesh.position.set(cx,0,cz);
+  tvTex.repeat.set(box.w/32,box.h/24);tvTex.offset.set(box.c0/32,1-(box.r0+box.h)/24);
+  slabMesh.scale.set(box.w+2.6,1,box.h+2.6);slabMesh.position.set(cx,-0.62,cz);
+  redMesh.scale.set(box.w+2.62,1,1);redMesh.position.set(cx,-0.25,cz+box.h/2+1.08);
+  VIEWS.board={t:[cx,0.4,cz+0.9],dir:[0.05,1,0.5],span:Math.max(box.w,box.h)-0.5};
+  VIEWS.desk={t:[cx,0,cz+0.5],dir:[0,1,0.62],span:Math.max(box.w,box.h)+9};}
+function setView(v,instant,dur=800){curView=v;document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));
+  const V=VIEWS[v],d=new THREE.Vector3(...V.dir).normalize();const fov=cam.fov*Math.PI/180;const span=V.span/Math.min(1,cam.aspect*0.92);const dist=span/2/Math.tan(fov/2)+(v==='board'?1.5:3);
+  const to=new THREE.Vector3(...V.t).addScaledVector(d,dist),tt=new THREE.Vector3(...V.t);
+  if(instant||matchMedia('(prefers-reduced-motion:reduce)').matches){tw=null;cam.position.copy(to);ctl.target.copy(tt);ctl.update();return;}
+  tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:to,t1:tt,s:performance.now(),dur};}
+let _ink;function inkMat(){if(_ink)return _ink;_ink=new THREE.MeshBasicMaterial({color:0x2a2520,side:THREE.BackSide});
+  _ink.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n transformed += normal * 0.022;');};return _ink;}
+function makePiece(ch){const inv=ch&128,b=ch&127,L=ZXCH[b];if(!'PRNBQK'.includes(L))return null;const m=inv?mats.b:mats.w;const g=new THREE.Group();
+  const gs=pieceGeo[L];for(const x of gs){const me=new THREE.Mesh(x,m);me.castShadow=true;g.add(me);if(!inv)g.add(new THREE.Mesh(x,inkMat()));}
+  if(L==='N')g.rotation.y=inv?Math.PI:0;g.scale.setScalar(1.25);g.userData={born:performance.now(),landed:false,ch};return g;}
+
+function burst(x,y,z0,n,hot){const S=sparks.userData,P=sparks.geometry.attributes.position.array,C=sparks.geometry.attributes.color.array;
+  for(let k=0;k<n;k++){const i=S.next;S.next=(S.next+1)%S.N;P[i*3]=x;P[i*3+1]=y;P[i*3+2]=z0;const a=Math.random()*Math.PI*2,sp=0.6+Math.random()*2.2;
+    S.vel[i*3]=Math.cos(a)*sp;S.vel[i*3+1]=2+Math.random()*3.5;S.vel[i*3+2]=Math.sin(a)*sp;S.life[i]=0.5+Math.random()*0.6;
+    const w=hot?1:0.6+Math.random()*0.4;C[i*3]=1.2*w;C[i*3+1]=(hot?0.85:0.45)*w;C[i*3+2]=(hot?0.6:0.3)*w;}}
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+const pool=[];// pieces that just vanished from a square: {mesh,ch,t}
+function sync3d(){
+  let rows=z.screen();let changed=false,nb=0;const now=performance.now(),adds=[];
+  if(loadT){const k=Math.min(1,(now-loadT)/LOADMS);let n=Math.floor(k*130);rows=rows.map(r=>r.filter(()=>n-->0));if(k>=1)loadT=null;}
+  for(let y=0;y<24;y++)for(let x=0;x<32;x++){const ch=rows[y][x]??-1,pv=prevScreen?prevScreen[y][x]??-1:-2;if(ch!==pv){changed=true;
+    if(prevScreen){flashes[y*32+x]=1;if(ch>=0&&nb++<6&&!RM.matches)burst(x-15.5,0.1,y-11.5,5,false);}
+    const key=y*32+x;const old=pieces.get(key);if(old){pieces.delete(key);if(prevScreen){pool.push({mesh:old,ch:old.userData.ch,t:now});}else scene.remove(old);}
+    if(ch>=0&&y>=BOARD.r0&&y<=BOARD.r1&&x>=BOARD.c0&&x<=BOARD.c1&&'PRNBQK'.includes(ZXCH[ch&127]||'-'))adds.push([key,ch,x,y]);}}
+  for(const[key,ch,x,y]of adds){const to=new THREE.Vector3(x-15.5,0,y-11.5);
+    const k=pool.findIndex(p=>p.ch===ch&&!p.mesh.userData.dying);
+    if(k>=0&&prevScreen){const p=pool.splice(k,1)[0].mesh;p.userData.anim={from:p.position.clone().setY(0),to,t0:now,dur:520};p.userData.landed=true;pieces.set(key,p);}
+    else{const p=makePiece(ch);if(!p)continue;p.position.copy(to);if(!prevScreen)p.userData.born-=1e4;scene.add(p);pieces.set(key,p);}}
+  if(changed){drawTV(rows);prevScreen=rows.map(r=>r.slice());}
+}
+// legal destinations the 1983 code put in its list at 16446 (count) / 16447.. (offsets from DP2)
+let marks,fromMark;
+function legalCells(){const out=[];if(part===1||!z.waiting)return out;const cx=context();if(cx.ft!=='To')return out;
+  const C=CFG[part],base=C.base(),n=z.ram[C.list];if(n>40)return out;
+  const rs=[];for(let r=0;r<24;r++)rs.push(z.rowStart(r));
+  const cellOf=a=>{for(let r=23;r>=0;r--)if(a>=rs[r])return[r,a-rs[r]];return null;};
+  for(let i=1;i<=n;i++){const c=cellOf(base+z.ram[C.list+i]);if(c)out.push(c);}
+  return{list:out,from:cellOf(z.w(C.fromPtr))};}
+const RC={sys:0x6f8db8,code:0xff6b5e,disp:0xf1efe8,vars:0x3fc1b0,stack:0xb48cff,free:0x2a2a2c};
+const bounce=t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375;};
+// tap-to-inspect: which byte holds this square, and who wrote it
+const CHNAME={0:'space (white)',128:'inverse space (black square)',8:'grey checker (backcloth)'};
+let insp=null;
+function hideInspect(){$('#inspect').hidden=true;insp=null;}
+function inspect(y,x){if(y<0||y>23||x<0||x>31)return hideInspect();const rows=z.screen(),row=rows[y];let h;
+  const start=z.rowStart(y);
+  if(x>=row.length){h=`<b>Row ${y}, column ${x}</b><p>Not in memory at all. On a 1K ZX81 the display file is collapsed: this line stops at column ${row.length} with a NEWLINE (118) at address ${start+row.length}. Empty cells cost nothing.</p>`;}
+  else{const a=start+x,ch=z.ram[a],b=ch&127,L=b<64?ZXCH[b]:'?';const nm=CHNAME[ch]||(`'${L}'${ch&128?' inverse':''}`);const piece={P:'pawn',R:'rook',N:'knight',B:'bishop',Q:'queen',K:'king'}[L];
+    const w=z.writer(a,z.steps);let who='Never written since load.';
+    if(w){const [st,src,moved]=w;const s=typeof src==='object'?`${({16:'RST 16',2293:'PRINT AT',2923:'PR-STRING',699:'KEYBOARD',1981:'DECODE'})[src.rom]||'ROM'} called from ${src.from}`:`${src}  ${disasm(q=>z.ram[q],src,LAB).text}`;
+      who=moved?`Shifted here at step ${st} when MAKE-ROOM opened a gap (${s}).`:`Written at step ${st} by ${s}.`;insp=st;}
+    h=`<b>Row ${y}, column ${x}: ${nm}${piece&&y>=BOARD.r0&&y<=BOARD.r1?', '+(ch&128?'black ':'white ')+piece:''}</b><p>Character code ${ch} at address ${a}, which is D_FILE + ${a-z.w(SV.D_FILE)}.</p><p>${who}</p>${insp!==null?`<button id="jump">Jump the timeline to step ${insp}</button>`:''}`;}
+  const el=$('#inspect');el.innerHTML=h+'<button class="x" aria-label="Close" id="ix">×</button>';el.hidden=false;
+  $('#ix').onclick=hideInspect;const j=$('#jump');if(j)j.onclick=()=>{stop();z.seek(insp);update();};}
+function loop(now){try{loopBody(now);}catch(e){diag('3D error: '+e.message,true);console.error(e);}}
+let last=performance.now();
+function loopBody(now){const dt=Math.max(0,Math.min(0.05,(now-last)/1000));last=Math.max(last,now);
+  if(running){const wasW=z.waiting;
+    if(part===3&&speed>=40&&!z.waiting){const t0=performance.now();let n=0;while(!z.done){if(!z.advance())break;if((++n&1023)===0&&performance.now()-t0>12)break;}}
+    else{const tg=z.steps+speed;while(z.steps<tg&&!z.done){if(!z.advance())break;}}
+    if(part===3){if(thinkStart==null&&!z.waiting&&z.steps<z.tl.frontier+1)thinkStart=z.steps;if(z.waiting&&thinkStart!=null){lastThink=z.steps-thinkStart;thinkStart=null;}}if(z.done){running=false;$('#run').textContent='Run';}update();if(!z.waiting)maybeRelist();}
+  document.body.classList.toggle('live',running);if(loadT)update();
+  if(noGL){fallbackText();requestAnimationFrame(loop);return;}
+  sync3d();applyBox(false);
+  const m4=new THREE.Matrix4(),rx=new THREE.Matrix4().makeRotationX(-Math.PI/2),v3=new THREE.Vector3();
+  for(let i=0;i<768;i++){const f=flashes[i];if(f===0)continue;const s=Math.max(0,f-dt*2.6);m4.copy(rx).scale(v3.set(s,s,1)).setPosition((i%32)-15.5,0.02,Math.floor(i/32)-11.5);glowMesh.setMatrixAt(i,m4);flashes[i]=s;}
+  glowMesh.instanceMatrix.needsUpdate=true;
+  {const L=legalCells(),list=L.list||[];marks.count=list.length;const pulse=0.85+0.15*Math.sin(now/220);
+   list.forEach(([r,c],i)=>{m4.makeScale(pulse,1,pulse).setPosition(c-15.5,0.05,r-11.5);marks.setMatrixAt(i,m4);});marks.instanceMatrix.needsUpdate=true;
+   fromMark.visible=!!L.from;if(L.from)fromMark.position.set(L.from[1]-15.5,0.06,L.from[0]-11.5);}
+  for(let i=pool.length-1;i>=0;i--){const q=pool[i],age=now-q.t;if(age>700){q.mesh.userData.dying=true;const k=Math.min(1,(age-700)/300);q.mesh.scale.setScalar(1.25*(1-k));q.mesh.position.y=-k*0.8;if(k>=1){scene.remove(q.mesh);pool.splice(i,1);}}}
+  for(const p of pieces.values()){const u=p.userData;
+    if(u.anim){const t=Math.min(1,(now-u.anim.t0)/u.anim.dur),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;p.position.lerpVectors(u.anim.from,u.anim.to,e);p.position.y=Math.sin(Math.PI*t)*1.4;
+      if(t>=1){delete u.anim;p.position.y=0;if(!RM.matches)burst(p.position.x,0.15,p.position.z,10,true);}continue;}
+    const t=Math.min(1,(now-u.born)/650);p.position.y=(1-bounce(t))*4;
+    if(t>=1&&!u.landed){u.landed=true;if(now-u.born<2000&&!RM.matches)burst(p.position.x,0.15,p.position.z,14,true);}}
+  // sparks physics
+  {const S=sparks.userData,P=sparks.geometry.attributes.position.array;for(let i=0;i<S.N;i++){if(S.life[i]<=0)continue;S.life[i]-=dt;
+    S.vel[i*3+1]-=9*dt;P[i*3]+=S.vel[i*3]*dt;P[i*3+1]=Math.max(0.05,P[i*3+1]+S.vel[i*3+1]*dt);P[i*3+2]+=S.vel[i*3+2]*dt;if(S.life[i]<=0)P[i*3+1]=-999;}
+   sparks.geometry.attributes.position.needsUpdate=true;sparks.geometry.attributes.color.needsUpdate=true;}
+  if(tw){const t=Math.min(1,(now-tw.s)/tw.dur),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(t>=1)tw=null;}
+  ctl.update();if(composer)composer.render();else ren.render(scene,cam);requestAnimationFrame(loop);}
+window.zx={press,tap:(y,x)=>inspect(y,x),seek(k){z.seek(k);update();},get status(){return{waiting:z.waiting,prompt:$('#prompt').textContent,pc:z.cpu.pc,steps:z.steps,total:z.tl.frontier,done:z.done,err:z.err,free:z.cpu.sp-z.w(SV.STKEND),pieces:pieces.size,view:curView,screen:z.screenText().slice(0,16)}},get debug(){return{z,scene,setView}},run(id){exp=EXPS.find(x=>x.id===id)||exp;renderExps();build();while(!z.done){if(!z.advance())break;}update();}};
+renderExps();build();
+running=true;$('#run').textContent='Pause';init3d();
+$('#fixes').innerHTML=FIX3.map(([a,v,n])=>`<li><code>${a}: ${v}</code> ${n}</li>`).join('');
+$('#ratio').textContent=`Horne's display code is 287 bytes. This page is ${Math.round(document.documentElement.outerHTML.length/1024)} KB of HTML and JavaScript, plus a 690 KB three.js bundle, roughly ${Math.round((document.documentElement.outerHTML.length+705000)/287)} times bigger, to show what it does.`;
+}
+</script>
+</body>
+</html>
